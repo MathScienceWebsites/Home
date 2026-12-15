@@ -1,0 +1,2651 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Apex Math Lab — Interactive Number &amp; Algebra Practice</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <style>
+    body { font-family: 'Inter', sans-serif; }
+    canvas { display: block; }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-900 min-h-screen flex flex-col selection:bg-indigo-600 selection:text-white">
+
+  <!-- =========================================================
+       EDUCATIONAL MATH PORTAL (FRONT PAGE)
+       ========================================================= -->
+  <div id="math-portal" class="flex-1 flex flex-col">
+    <!-- Top Navigation Bar -->
+    <header class="bg-white border-b border-slate-200 sticky top-0 z-30">
+      <div class="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-xl bg-indigo-600 text-white flex items-center justify-center font-black text-lg shadow-sm">
+            ∑
+          </div>
+          <div>
+            <h1 class="font-extrabold text-slate-900 text-base sm:text-lg leading-tight">Apex Math Lab</h1>
+            <p class="text-xs text-slate-500">Interactive Curriculum &amp; Mental Fluency</p>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-3">
+          <span class="hidden sm:inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">
+            Grade 6–10 Practice Suite
+          </span>
+          <button
+            id="open-join-code-btn"
+            type="button"
+            onclick="window.openJoinCodeModal && window.openJoinCodeModal()"
+            class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 active:scale-95 text-white text-sm font-bold shadow-sm transition cursor-pointer"
+          >
+            Join Code
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Educational Content -->
+    <main class="max-w-6xl mx-auto w-full px-4 sm:px-6 py-8 flex-1 space-y-8">
+      <!-- Hero Banner -->
+      <section class="bg-gradient-to-r from-indigo-600 to-blue-600 rounded-2xl p-6 sm:p-8 text-white shadow-md flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
+        <div class="space-y-2 max-w-xl">
+          <span class="inline-block px-3 py-1 rounded-full bg-white/15 text-xs font-bold uppercase tracking-wider">
+            Daily Fluency Module
+          </span>
+          <h2 class="text-2xl sm:text-3xl font-black tracking-tight">Master Arithmetic, Fractions &amp; Algebraic Reasoning</h2>
+          <p class="text-indigo-100 text-sm sm:text-base">
+            Solve interactive problems below or click <strong>Join Code</strong> in the top bar to enter a classroom session code.
+          </p>
+        </div>
+        <div class="bg-white/10 backdrop-blur-sm border border-white/20 rounded-2xl p-4 min-w-[200px] text-center">
+          <div class="text-xs uppercase tracking-wider text-indigo-100 font-semibold">Current Streak</div>
+          <div id="math-streak" class="text-4xl font-black mt-1">0</div>
+          <div class="text-xs text-indigo-100 mt-1">Solved Correctly</div>
+        </div>
+      </section>
+
+      <!-- Interactive Practice Grid -->
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <!-- Card 1: Quick Arithmetic Challenge -->
+        <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between mb-4">
+              <span class="px-2.5 py-1 rounded-lg bg-indigo-50 text-indigo-700 text-xs font-bold">Mental Math</span>
+              <select id="math-topic-select" onchange="generateMathQuestion()" class="text-xs font-semibold bg-slate-100 border border-slate-200 rounded-lg px-2.5 py-1.5 text-slate-700">
+                <option value="mixed">Mixed Operations</option>
+                <option value="algebra">Linear Equations</option>
+                <option value="percent">Percentages</option>
+              </select>
+            </div>
+            <h3 class="font-bold text-slate-800 text-base mb-2">Quick Problem Solver</h3>
+            <div id="math-question-box" class="my-4 p-5 rounded-xl bg-slate-50 border border-slate-200 text-center text-2xl font-black text-slate-900">
+              14 × 6 = ?
+            </div>
+            <div class="flex gap-2">
+              <input
+                id="math-answer-input"
+                type="number"
+                placeholder="Your answer..."
+                onkeydown="if(event.key==='Enter') checkMathAnswer()"
+                class="flex-1 px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-indigo-500"
+              />
+              <button
+                type="button"
+                onclick="checkMathAnswer()"
+                class="px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-bold cursor-pointer"
+              >
+                Check
+              </button>
+            </div>
+            <p id="math-feedback" class="text-xs font-semibold mt-3 min-h-[18px] text-slate-500"></p>
+          </div>
+          <button
+            type="button"
+            onclick="generateMathQuestion()"
+            class="mt-4 w-full py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold cursor-pointer"
+          >
+            New Question
+          </button>
+        </div>
+
+        <!-- Card 2: Fraction Visualizer -->
+        <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm flex flex-col justify-between">
+          <div>
+            <span class="px-2.5 py-1 rounded-lg bg-emerald-50 text-emerald-700 text-xs font-bold">Visual Ratios</span>
+            <h3 class="font-bold text-slate-800 text-base mt-3 mb-1">Interactive Fraction Bar</h3>
+            <p class="text-xs text-slate-500 mb-4">Adjust numerator and denominator to inspect decimal &amp; percentage equivalents.</p>
+
+            <div class="space-y-3">
+              <div>
+                <div class="flex justify-between text-xs font-bold text-slate-600 mb-1">
+                  <span>Numerator: <span id="frac-num-val">3</span></span>
+                </div>
+                <input id="frac-num" type="range" min="1" max="12" value="3" oninput="updateFractionLab()" class="w-full accent-indigo-600" />
+              </div>
+              <div>
+                <div class="flex justify-between text-xs font-bold text-slate-600 mb-1">
+                  <span>Denominator: <span id="frac-den-val">8</span></span>
+                </div>
+                <input id="frac-den" type="range" min="2" max="12" value="8" oninput="updateFractionLab()" class="w-full accent-indigo-600" />
+              </div>
+            </div>
+
+            <div id="frac-bars" class="grid grid-cols-8 gap-1.5 mt-5 p-3 rounded-xl bg-slate-50 border border-slate-200"></div>
+          </div>
+
+          <div class="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between text-xs font-bold text-slate-700">
+            <span id="frac-summary">3 / 8</span>
+            <span id="frac-percent" class="text-indigo-600">0.375 (37.5%)</span>
+          </div>
+        </div>
+
+        <!-- Card 3: Multiplication Grid Reference -->
+        <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm flex flex-col justify-between">
+          <div>
+            <span class="px-2.5 py-1 rounded-lg bg-amber-50 text-amber-700 text-xs font-bold">Number Patterns</span>
+            <h3 class="font-bold text-slate-800 text-base mt-3 mb-1">Modular Times Explorer</h3>
+            <p class="text-xs text-slate-500 mb-3">Tap any factor to highlight multiples across the 1–36 grid.</p>
+            <div class="flex flex-wrap gap-1.5 mb-3" id="factor-buttons">
+              <button type="button" onclick="setHighlightFactor(2)" class="px-2.5 py-1 rounded-lg bg-indigo-600 text-white text-xs font-bold cursor-pointer">×2</button>
+              <button type="button" onclick="setHighlightFactor(3)" class="px-2.5 py-1 rounded-lg bg-slate-100 text-slate-700 text-xs font-bold cursor-pointer">×3</button>
+              <button type="button" onclick="setHighlightFactor(4)" class="px-2.5 py-1 rounded-lg bg-slate-100 text-slate-700 text-xs font-bold cursor-pointer">×4</button>
+              <button type="button" onclick="setHighlightFactor(5)" class="px-2.5 py-1 rounded-lg bg-slate-100 text-slate-700 text-xs font-bold cursor-pointer">×5</button>
+              <button type="button" onclick="setHighlightFactor(6)" class="px-2.5 py-1 rounded-lg bg-slate-100 text-slate-700 text-xs font-bold cursor-pointer">×6</button>
+            </div>
+            <div id="times-grid" class="grid grid-cols-6 gap-1.5"></div>
+          </div>
+          <div class="mt-4 text-xs text-slate-500 font-medium">
+            Highlighted cells show exact multiples of the chosen divisor.
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <!-- =========================================================
+       JOIN CODE MODAL
+       ========================================================= -->
+  <div id="join-code-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/60 backdrop-blur-xs p-4">
+    <div class="bg-white rounded-2xl shadow-2xl border border-slate-200 max-w-md w-full p-6 space-y-4">
+      <div class="flex items-center justify-between">
+        <div>
+          <h3 class="text-lg font-extrabold text-slate-900">Join Classroom Session</h3>
+          <p class="text-xs text-slate-500">Enter your 6-character teacher access code.</p>
+        </div>
+        <button
+          type="button"
+          onclick="window.closeJoinCodeModal && window.closeJoinCodeModal()"
+          class="w-8 h-8 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-600 font-bold cursor-pointer"
+        >
+          ✕
+        </button>
+      </div>
+
+      <div>
+        <input
+          id="join-code-input"
+          type="text"
+          maxlength="12"
+          placeholder="Enter code (e.g. ABC123)"
+          onkeydown="if(event.key==='Enter'){ event.preventDefault(); window.submitJoinCode && window.submitJoinCode(); }"
+          class="w-full px-4 py-3 rounded-xl border border-slate-300 text-center text-lg font-black tracking-widest uppercase focus:outline-none focus:ring-2 focus:ring-indigo-600"
+        />
+        <p id="join-code-error" class="text-xs font-semibold text-rose-600 mt-2 min-h-[16px]"></p>
+      </div>
+
+      <div class="flex gap-2 justify-end">
+        <button
+          type="button"
+          onclick="window.closeJoinCodeModal && window.closeJoinCodeModal()"
+          class="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-bold cursor-pointer"
+        >
+          Cancel
+        </button>
+        <button
+          id="submit-join-code-btn"
+          type="button"
+          onclick="window.submitJoinCode && window.submitJoinCode()"
+          class="px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-bold shadow-sm cursor-pointer"
+        >
+          Join Session
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       ARCADE HUB (UNLOCKED WITH MRC231)
+       ========================================================= -->
+  <div id="arcade-hub" class="hidden flex-1 flex-col bg-slate-950 text-slate-100 min-h-screen">
+    <!-- Top Arcade Header -->
+    <header class="bg-slate-900 border-b border-slate-800 px-4 py-3 sticky top-0 z-30">
+      <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-3">
+        <div class="flex items-center gap-2.5">
+          <div class="w-9 h-9 rounded-xl bg-indigo-600 text-white flex items-center justify-center font-black">
+            🎮
+          </div>
+          <div>
+            <div class="font-extrabold text-sm sm:text-base text-white leading-tight">Arcade Hub</div>
+            <div class="text-[11px] text-emerald-400 font-semibold">Session MRC231 Active</div>
+          </div>
+        </div>
+
+        <!-- Game Selector Tabs -->
+        <nav class="flex flex-wrap items-center gap-1.5">
+          <button type="button" data-game="2048" onclick="window.switchArcadeGame('2048')" class="game-tab px-3 py-1.5 rounded-lg text-xs font-bold bg-indigo-600 text-white cursor-pointer">2048</button>
+          <button type="button" data-game="snake" onclick="window.switchArcadeGame('snake')" class="game-tab px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-800 hover:bg-slate-700 text-slate-200 cursor-pointer">Snake</button>
+          <button type="button" data-game="paintball" onclick="window.switchArcadeGame('paintball')" class="game-tab px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-800 hover:bg-slate-700 text-slate-200 cursor-pointer">Paintball Shoot</button>
+          <button type="button" data-game="tictactoe" onclick="window.switchArcadeGame('tictactoe')" class="game-tab px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-800 hover:bg-slate-700 text-slate-200 cursor-pointer">Tic-Tac-Toe</button>
+          <button type="button" data-game="flappy" onclick="window.switchArcadeGame('flappy')" class="game-tab px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-800 hover:bg-slate-700 text-slate-200 cursor-pointer">Flappy Bird</button>
+          <button type="button" data-game="brick" onclick="window.switchArcadeGame('brick')" class="game-tab px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-800 hover:bg-slate-700 text-slate-200 cursor-pointer">Brick Breaker</button>
+          <button type="button" data-game="copchase" onclick="window.switchArcadeGame('copchase')" class="game-tab px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-800 hover:bg-slate-700 text-slate-200 cursor-pointer">Cop Chase</button>
+        </nav>
+
+        <button
+          type="button"
+          onclick="returnToMathPortal()"
+          class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-bold border border-slate-700 cursor-pointer"
+        >
+          Back to Math
+        </button>
+      </div>
+    </header>
+
+    <!-- Game Panels Container -->
+    <main class="flex-1 max-w-6xl w-full mx-auto p-4 sm:p-6 flex flex-col items-center justify-center">
+
+      <!-- 1. 2048 PANEL -->
+      <section id="panel-2048" class="arcade-panel flex flex-col items-center gap-4 w-full max-w-md">
+        <div class="w-full flex items-center justify-between bg-slate-900 border border-slate-800 rounded-2xl px-4 py-3">
+          <div>
+            <h2 class="font-black text-lg text-white">2048</h2>
+            <p class="text-xs text-slate-400">Arrow keys / WASD or swipe to merge tiles</p>
+          </div>
+          <div class="flex items-center gap-3">
+            <div class="text-right">
+              <div class="text-[10px] uppercase text-slate-400 font-bold">Score</div>
+              <div id="score-2048" class="text-lg font-black text-amber-400">0</div>
+            </div>
+            <button type="button" onclick="init2048()" class="px-3 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-xs font-bold cursor-pointer">Reset</button>
+          </div>
+        </div>
+        <div id="grid-2048" class="grid grid-cols-4 gap-2.5 bg-slate-800 p-3 rounded-2xl border border-slate-700 w-full aspect-square shadow-xl"></div>
+        <div class="grid grid-cols-3 gap-2 w-44 sm:hidden">
+          <div></div>
+          <button type="button" onclick="move2048('up')" class="p-3 rounded-xl bg-slate-800 font-bold">↑</button>
+          <div></div>
+          <button type="button" onclick="move2048('left')" class="p-3 rounded-xl bg-slate-800 font-bold">←</button>
+          <button type="button" onclick="move2048('down')" class="p-3 rounded-xl bg-slate-800 font-bold">↓</button>
+          <button type="button" onclick="move2048('right')" class="p-3 rounded-xl bg-slate-800 font-bold">→</button>
+        </div>
+      </section>
+
+      <!-- 2. SNAKE PANEL -->
+      <section id="panel-snake" class="arcade-panel hidden flex-col items-center gap-4 w-full max-w-lg">
+        <div class="w-full flex items-center justify-between bg-slate-900 border border-slate-800 rounded-2xl px-4 py-3">
+          <div>
+            <h2 class="font-black text-lg text-white">Snake</h2>
+            <p class="text-xs text-slate-400">Use Arrow Keys or WASD to steer</p>
+          </div>
+          <div class="flex items-center gap-3">
+            <div class="text-right">
+              <div class="text-[10px] uppercase text-slate-400 font-bold">Score</div>
+              <div id="score-snake" class="text-lg font-black text-emerald-400">0</div>
+            </div>
+            <button type="button" onclick="initSnake()" class="px-3 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-xs font-bold cursor-pointer">Restart</button>
+          </div>
+        </div>
+        <div class="bg-slate-900 p-2 rounded-2xl border border-slate-800 shadow-xl">
+          <canvas id="canvas-snake" class="rounded-xl"></canvas>
+        </div>
+      </section>
+
+      <!-- 3. PAINTBALL SHOOT PANEL -->
+      <section id="panel-paintball" class="arcade-panel hidden flex-col items-center gap-4 w-full max-w-3xl">
+        <div class="w-full flex flex-wrap items-center justify-between gap-2 bg-slate-900 border border-slate-800 rounded-2xl px-4 py-3">
+          <div>
+            <h2 class="font-black text-lg text-white">Paintball Shoot</h2>
+            <p class="text-xs text-slate-400">WASD move • Enemies chase you! Aim &amp; Click (or No-Mouse auto-fire)</p>
+          </div>
+          <div class="flex items-center gap-2">
+            <span class="px-3 py-1.5 rounded-xl bg-slate-800 text-xs font-bold text-rose-400">HP: <span id="hp-paintball">100</span></span>
+            <span class="px-3 py-1.5 rounded-xl bg-slate-800 text-xs font-bold text-cyan-400">Hits: <span id="score-paintball">0</span></span>
+            <button id="pb-nomouse-btn" type="button" onclick="toggleNoMouseMode()" class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-bold border border-slate-700 cursor-pointer">No-Mouse: OFF</button>
+            <button type="button" onclick="initPaintball()" class="px-3 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-xs font-bold cursor-pointer">Reset Arena</button>
+          </div>
+        </div>
+        <div class="bg-slate-900 p-2 rounded-2xl border border-slate-800 shadow-xl w-full flex justify-center overflow-hidden">
+          <canvas id="canvas-paintball" class="rounded-xl cursor-crosshair"></canvas>
+        </div>
+      </section>
+
+      <!-- 4. TIC-TAC-TOE PANEL -->
+      <section id="panel-tictactoe" class="arcade-panel hidden flex-col items-center gap-4 w-full max-w-md">
+        <div class="w-full flex items-center justify-between bg-slate-900 border border-slate-800 rounded-2xl px-4 py-3">
+          <div>
+            <h2 class="font-black text-lg text-white">Tic-Tac-Toe</h2>
+            <p id="ttt-status" class="text-xs text-emerald-400 font-semibold">Your Turn (X)</p>
+          </div>
+          <div class="flex items-center gap-2">
+            <select id="ttt-mode" onchange="initTicTacToe()" class="bg-slate-800 border border-slate-700 text-xs font-bold rounded-xl px-2.5 py-2 text-slate-200">
+              <option value="ai">vs Smart AI</option>
+              <option value="2p">2 Players</option>
+            </select>
+            <button type="button" onclick="initTicTacToe()" class="px-3 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-xs font-bold cursor-pointer">New</button>
+          </div>
+        </div>
+        <div id="ttt-board" class="grid grid-cols-3 gap-3 bg-slate-900 p-4 rounded-2xl border border-slate-800 w-full aspect-square shadow-xl"></div>
+      </section>
+
+      <!-- 5. FLAPPY BIRD PANEL -->
+      <section id="panel-flappy" class="arcade-panel hidden flex-col items-center gap-4 w-full max-w-md">
+        <div class="w-full flex items-center justify-between bg-slate-900 border border-slate-800 rounded-2xl px-4 py-3">
+          <div>
+            <h2 class="font-black text-lg text-white">Flappy Bird</h2>
+            <p class="text-xs text-slate-400">Space, Up Arrow, or Click/Tap to flap</p>
+          </div>
+          <div class="flex items-center gap-3">
+            <div class="text-right">
+              <div class="text-[10px] uppercase text-slate-400 font-bold">Score</div>
+              <div id="score-flappy" class="text-lg font-black text-amber-400">0</div>
+            </div>
+            <button type="button" onclick="initFlappy()" class="px-3 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-xs font-bold cursor-pointer">Restart</button>
+          </div>
+        </div>
+        <div class="bg-slate-900 p-2 rounded-2xl border border-slate-800 shadow-xl">
+          <canvas id="canvas-flappy" class="rounded-xl cursor-pointer"></canvas>
+        </div>
+      </section>
+
+      <!-- 6. BRICK BREAKER PANEL -->
+      <section id="panel-brick" class="arcade-panel hidden flex-col items-center gap-4 w-full max-w-2xl">
+        <div class="w-full flex items-center justify-between bg-slate-900 border border-slate-800 rounded-2xl px-4 py-3">
+          <div>
+            <h2 class="font-black text-lg text-white">Brick Breaker</h2>
+            <p class="text-xs text-slate-400">Move mouse or Left/Right arrows</p>
+          </div>
+          <div class="flex items-center gap-3">
+            <span class="text-xs font-bold text-rose-400">Lives: <span id="lives-brick">3</span></span>
+            <span class="text-xs font-bold text-amber-400">Score: <span id="score-brick">0</span></span>
+            <button type="button" onclick="initBrickBreaker()" class="px-3 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-xs font-bold cursor-pointer">Restart</button>
+          </div>
+        </div>
+        <div class="bg-slate-900 p-2 rounded-2xl border border-slate-800 shadow-xl">
+          <canvas id="canvas-brick" class="rounded-xl"></canvas>
+        </div>
+      </section>
+
+      <!-- 7. COP CHASE PANEL -->
+      <section id="panel-copchase" class="arcade-panel hidden flex-col items-center gap-3 w-full max-w-5xl">
+        <div class="w-full flex flex-wrap items-center justify-between gap-2 bg-slate-900 border border-slate-800 rounded-2xl px-4 py-3">
+          <div class="flex items-center gap-3">
+            <div>
+              <h2 class="font-black text-lg text-white">Cop Chase — Infinite Metro</h2>
+              <p class="text-xs text-slate-400">WASD / Arrows drive • Space Nitro • R Reset</p>
+            </div>
+            <div class="flex rounded-xl bg-slate-800 p-1 border border-slate-700">
+              <button id="cc-role-cop" type="button" onclick="setCopChaseRole('cop')" class="px-3 py-1 rounded-lg text-xs font-bold bg-blue-600 text-white cursor-pointer">Police</button>
+              <button id="cc-role-crim" type="button" onclick="setCopChaseRole('criminal')" class="px-3 py-1 rounded-lg text-xs font-bold text-slate-300 cursor-pointer">Criminal</button>
+            </div>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2 text-xs font-bold">
+            <span class="px-2.5 py-1.5 rounded-xl bg-slate-800 text-amber-400">Score: <span id="cc-score">0</span></span>
+            <span class="px-2.5 py-1.5 rounded-xl bg-slate-800 text-emerald-400">Takedowns: <span id="cc-takedowns">0</span></span>
+            <span class="px-2.5 py-1.5 rounded-xl bg-slate-800 text-cyan-400">Nitro: <span id="cc-nitro">100%</span></span>
+            <button id="cc-waypoint-btn" type="button" onclick="toggleCopChaseBaseWaypoint()" class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-sky-300 border border-slate-700 cursor-pointer">Base Waypoint: OFF</button>
+            <button type="button" onclick="initCopChase()" class="px-3 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white cursor-pointer">New Run</button>
+          </div>
+        </div>
+
+        <!-- Base Garage Recolor Bar (Visible when inside Police HQ or Criminal Hideout) -->
+        <div id="cc-garage-bar" class="hidden w-full bg-slate-900 border border-indigo-500/50 rounded-2xl px-4 py-2.5 flex-wrap items-center justify-between gap-2">
+          <div class="flex items-center gap-2">
+            <span id="cc-base-badge" class="px-2 py-0.5 rounded-md bg-indigo-600 text-white text-[11px] font-extrabold uppercase">Base Garage</span>
+            <span class="text-xs font-bold text-slate-200">Select Car Paint Color:</span>
+          </div>
+          <div class="flex flex-wrap items-center gap-1.5" id="cc-color-swatches">
+            <button type="button" onclick="setCopChaseCarColor('#1e3a8a')" class="w-6 h-6 rounded-full border-2 border-white/80 cursor-pointer" style="background:#1e3a8a" title="Midnight Blue"></button>
+            <button type="button" onclick="setCopChaseCarColor('#0f172a')" class="w-6 h-6 rounded-full border-2 border-white/80 cursor-pointer" style="background:#0f172a" title="Stealth Black"></button>
+            <button type="button" onclick="setCopChaseCarColor('#c2410c')" class="w-6 h-6 rounded-full border-2 border-white/80 cursor-pointer" style="background:#c2410c" title="Outlaw Orange"></button>
+            <button type="button" onclick="setCopChaseCarColor('#b91c1c')" class="w-6 h-6 rounded-full border-2 border-white/80 cursor-pointer" style="background:#b91c1c" title="Crimson Red"></button>
+            <button type="button" onclick="setCopChaseCarColor('#047857')" class="w-6 h-6 rounded-full border-2 border-white/80 cursor-pointer" style="background:#047857" title="Emerald Green"></button>
+            <button type="button" onclick="setCopChaseCarColor('#6d28d9')" class="w-6 h-6 rounded-full border-2 border-white/80 cursor-pointer" style="background:#6d28d9" title="Royal Violet"></button>
+            <button type="button" onclick="setCopChaseCarColor('#ca8a04')" class="w-6 h-6 rounded-full border-2 border-white/80 cursor-pointer" style="background:#ca8a04" title="Gold Metallic"></button>
+          </div>
+        </div>
+
+        <!-- Mission Banner -->
+        <div class="w-full bg-slate-900/90 border border-slate-800 rounded-2xl px-4 py-2.5 flex flex-wrap items-center justify-between gap-2">
+          <div class="flex items-center gap-2">
+            <span class="px-2 py-0.5 rounded-md bg-indigo-600/30 text-indigo-300 text-[11px] font-extrabold uppercase">Mission</span>
+            <span id="cc-mission-text" class="text-xs sm:text-sm font-bold text-white">Patrol the metro grid and intercept dark orange getaway cars!</span>
+          </div>
+          <div class="text-xs font-extrabold text-amber-400">
+            Timer: <span id="cc-mission-timer">45s</span>
+          </div>
+        </div>
+
+        <div class="bg-slate-900 p-2 rounded-2xl border border-slate-800 shadow-2xl w-full flex justify-center overflow-hidden">
+          <canvas id="canvas-copchase" class="rounded-xl"></canvas>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <!-- =========================================================
+       STANDALONE JOIN CODE HANDLER (ALWAYS READY)
+       ========================================================= -->
+  <script>
+    (function () {
+      function showJoinCodeModal() {
+        var modal = document.getElementById('join-code-modal');
+        var input = document.getElementById('join-code-input');
+        var err = document.getElementById('join-code-error');
+        if (!modal) return;
+        if (err) err.textContent = '';
+        if (input) input.value = '';
+        modal.classList.remove('hidden');
+        modal.style.display = 'flex';
+        modal.classList.add('flex');
+        setTimeout(function () {
+          if (input) input.focus();
+        }, 20);
+      }
+
+      function hideJoinCodeModal() {
+        var modal = document.getElementById('join-code-modal');
+        if (!modal) return;
+        modal.classList.add('hidden');
+        modal.style.display = 'none';
+        modal.classList.remove('flex');
+      }
+
+      function handleJoinSessionSubmit() {
+        var input = document.getElementById('join-code-input');
+        var err = document.getElementById('join-code-error');
+        var code = (input ? input.value : '').trim().toUpperCase();
+
+        if (code === 'MRC231') {
+          hideJoinCodeModal();
+          window.arcadeUnlocked = true;
+          var portal = document.getElementById('math-portal');
+          var hub = document.getElementById('arcade-hub');
+          if (portal) portal.classList.add('hidden');
+          if (hub) {
+            hub.classList.remove('hidden');
+            hub.classList.add('flex');
+          }
+          if (typeof window.switchArcadeGame === 'function') {
+            window.switchArcadeGame(window.activeGame || '2048');
+          } else if (typeof window.init2048 === 'function') {
+            window.init2048();
+          }
+        } else if (err) {
+          err.textContent = 'Invalid session code. Try MRC231.';
+        }
+      }
+
+      window.openJoinCodeModal = showJoinCodeModal;
+      window.closeJoinCodeModal = hideJoinCodeModal;
+      window.submitJoinCode = handleJoinSessionSubmit;
+
+      var btn = document.getElementById('open-join-code-btn');
+      if (btn) {
+        btn.addEventListener('click', function (e) {
+          e.preventDefault();
+          showJoinCodeModal();
+        });
+      }
+
+      var submitBtn = document.getElementById('submit-join-code-btn');
+      if (submitBtn) {
+        submitBtn.addEventListener('click', function (e) {
+          e.preventDefault();
+          handleJoinSessionSubmit();
+        });
+      }
+    })();
+  </script>
+
+  <!-- =========================================================
+       MAIN APPLICATION & ARCADE ENGINES
+       ========================================================= -->
+  <script>
+    // ---------- Hi-DPI Canvas Helper ----------
+    function setupHiDpiCanvas(canvas, ctx, logicalW, logicalH) {
+      if (!canvas || !ctx) return;
+      const dpr = Math.min(2, window.devicePixelRatio || 1);
+      canvas._dpr = dpr;
+      canvas.width = Math.round(logicalW * dpr);
+      canvas.height = Math.round(logicalH * dpr);
+      canvas.style.width = logicalW + 'px';
+      canvas.style.height = logicalH + 'px';
+      ctx.setTransform(1, 0, 0, 1, 0, 0);
+    }
+
+    var arcadeUnlocked = false;
+    var activeGame = '2048';
+    window.arcadeUnlocked = false;
+    window.activeGame = '2048';
+
+    // ---------- Math Portal Logic ----------
+    let mathCurrentAnswer = 84;
+    let mathStreak = 0;
+    let highlightFactor = 2;
+
+    function generateMathQuestion() {
+      const topicEl = document.getElementById('math-topic-select');
+      const topic = topicEl ? topicEl.value : 'mixed';
+      const box = document.getElementById('math-question-box');
+      const input = document.getElementById('math-answer-input');
+      const fb = document.getElementById('math-feedback');
+      if (fb) fb.textContent = '';
+      if (input) input.value = '';
+
+      if (topic === 'algebra') {
+        const x = Math.floor(Math.random() * 14) + 2;
+        const a = Math.floor(Math.random() * 7) + 2;
+        const b = Math.floor(Math.random() * 15) + 1;
+        const c = a * x + b;
+        mathCurrentAnswer = x;
+        if (box) box.textContent = `Solve for x:  ${a}x + ${b} = ${c}`;
+      } else if (topic === 'percent') {
+        const pcts = [10, 20, 25, 50, 75];
+        const p = pcts[Math.floor(Math.random() * pcts.length)];
+        const base = (Math.floor(Math.random() * 12) + 2) * 20;
+        mathCurrentAnswer = (p / 100) * base;
+        if (box) box.textContent = `What is ${p}% of ${base}?`;
+      } else {
+        const a = Math.floor(Math.random() * 18) + 6;
+        const b = Math.floor(Math.random() * 12) + 3;
+        const op = Math.random() < 0.5 ? '×' : '+';
+        mathCurrentAnswer = op === '×' ? a * b : a + b * 4;
+        if (box) box.textContent = op === '×' ? `${a} × ${b} = ?` : `${a} + (${b} × 4) = ?`;
+      }
+    }
+
+    function checkMathAnswer() {
+      const input = document.getElementById('math-answer-input');
+      const fb = document.getElementById('math-feedback');
+      const streakEl = document.getElementById('math-streak');
+      const val = Number(input ? input.value : NaN);
+      if (Number.isNaN(val)) return;
+
+      if (Math.abs(val - mathCurrentAnswer) < 0.001) {
+        mathStreak++;
+        if (streakEl) streakEl.textContent = String(mathStreak);
+        if (fb) {
+          fb.className = 'text-xs font-semibold mt-3 min-h-[18px] text-emerald-600';
+          fb.textContent = 'Correct! Generating next problem...';
+        }
+        setTimeout(generateMathQuestion, 650);
+      } else {
+        mathStreak = 0;
+        if (streakEl) streakEl.textContent = '0';
+        if (fb) {
+          fb.className = 'text-xs font-semibold mt-3 min-h-[18px] text-rose-600';
+          fb.textContent = 'Not quite — try again!';
+        }
+      }
+    }
+
+    function updateFractionLab() {
+      const numEl = document.getElementById('frac-num');
+      const denEl = document.getElementById('frac-den');
+      if (!numEl || !denEl) return;
+      let num = parseInt(numEl.value, 10);
+      const den = parseInt(denEl.value, 10);
+      if (num > den) {
+        num = den;
+        numEl.value = String(den);
+      }
+      document.getElementById('frac-num-val').textContent = String(num);
+      document.getElementById('frac-den-val').textContent = String(den);
+      document.getElementById('frac-summary').textContent = `${num} / ${den}`;
+      const dec = (num / den).toFixed(3);
+      const pct = ((num / den) * 100).toFixed(1);
+      document.getElementById('frac-percent').textContent = `${dec} (${pct}%)`;
+
+      const bars = document.getElementById('frac-bars');
+      bars.style.gridTemplateColumns = `repeat(${den}, minmax(0, 1fr))`;
+      bars.innerHTML = '';
+      for (let i = 0; i < den; i++) {
+        const cell = document.createElement('div');
+        cell.className = i < num
+          ? 'h-8 rounded-md bg-indigo-600 transition-all'
+          : 'h-8 rounded-md bg-slate-200 transition-all';
+        bars.appendChild(cell);
+      }
+    }
+
+    function setHighlightFactor(f) {
+      highlightFactor = f;
+      const btns = document.querySelectorAll('#factor-buttons button');
+      btns.forEach((b, idx) => {
+        const val = idx + 2;
+        b.className = val === f
+          ? 'px-2.5 py-1 rounded-lg bg-indigo-600 text-white text-xs font-bold cursor-pointer'
+          : 'px-2.5 py-1 rounded-lg bg-slate-100 text-slate-700 text-xs font-bold cursor-pointer';
+      });
+      renderTimesTable();
+    }
+
+    function renderTimesTable() {
+      const grid = document.getElementById('times-grid');
+      if (!grid) return;
+      grid.innerHTML = '';
+      for (let i = 1; i <= 36; i++) {
+        const isMult = i % highlightFactor === 0;
+        const cell = document.createElement('div');
+        cell.className = isMult
+          ? 'py-1.5 rounded-lg bg-indigo-600 text-white text-center text-xs font-extrabold'
+          : 'py-1.5 rounded-lg bg-slate-100 text-slate-600 text-center text-xs font-semibold';
+        cell.textContent = String(i);
+        grid.appendChild(cell);
+      }
+    }
+
+    function returnToMathPortal() {
+      arcadeUnlocked = false;
+      window.arcadeUnlocked = false;
+      document.getElementById('arcade-hub').classList.add('hidden');
+      document.getElementById('arcade-hub').classList.remove('flex');
+      document.getElementById('math-portal').classList.remove('hidden');
+    }
+
+    function switchArcadeGame(gameKey) {
+      activeGame = gameKey;
+      window.activeGame = gameKey;
+      document.querySelectorAll('.arcade-panel').forEach(p => {
+        p.classList.add('hidden');
+        p.classList.remove('flex');
+      });
+      const panel = document.getElementById('panel-' + gameKey);
+      if (panel) {
+        panel.classList.remove('hidden');
+        panel.classList.add('flex');
+      }
+
+      document.querySelectorAll('.game-tab').forEach(btn => {
+        const isCurrent = btn.getAttribute('data-game') === gameKey;
+        btn.className = isCurrent
+          ? 'game-tab px-3 py-1.5 rounded-lg text-xs font-bold bg-indigo-600 text-white cursor-pointer'
+          : 'game-tab px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-800 hover:bg-slate-700 text-slate-200 cursor-pointer';
+      });
+
+      if (gameKey === '2048') init2048();
+      else if (gameKey === 'snake') initSnake();
+      else if (gameKey === 'paintball') initPaintball();
+      else if (gameKey === 'tictactoe') initTicTacToe();
+      else if (gameKey === 'flappy') initFlappy();
+      else if (gameKey === 'brick') initBrickBreaker();
+      else if (gameKey === 'copchase') initCopChase();
+    }
+    window.switchArcadeGame = switchArcadeGame;
+
+    // =========================================================
+    // GAME 1: 2048
+    // =========================================================
+    let grid2048 = [];
+    let score2048 = 0;
+
+    function init2048() {
+      grid2048 = Array.from({ length: 4 }, () => Array(4).fill(0));
+      score2048 = 0;
+      spawnTile2048();
+      spawnTile2048();
+      render2048();
+    }
+
+    function spawnTile2048() {
+      const empty = [];
+      for (let r = 0; r < 4; r++) {
+        for (let c = 0; c < 4; c++) {
+          if (grid2048[r][c] === 0) empty.push({ r, c });
+        }
+      }
+      if (!empty.length) return;
+      const pick = empty[Math.floor(Math.random() * empty.length)];
+      grid2048[pick.r][pick.c] = Math.random() < 0.9 ? 2 : 4;
+    }
+
+    function slideLine2048(line) {
+      const filtered = line.filter(v => v !== 0);
+      const merged = [];
+      let gained = 0;
+      for (let i = 0; i < filtered.length; i++) {
+        if (filtered[i] === filtered[i + 1]) {
+          const val = filtered[i] * 2;
+          merged.push(val);
+          gained += val;
+          i++;
+        } else {
+          merged.push(filtered[i]);
+        }
+      }
+      while (merged.length < 4) merged.push(0);
+      return { line: merged, gained };
+    }
+
+    function move2048(dir) {
+      let moved = false;
+      for (let i = 0; i < 4; i++) {
+        let line = [];
+        for (let j = 0; j < 4; j++) {
+          if (dir === 'left') line.push(grid2048[i][j]);
+          else if (dir === 'right') line.push(grid2048[i][3 - j]);
+          else if (dir === 'up') line.push(grid2048[j][i]);
+          else if (dir === 'down') line.push(grid2048[3 - j][i]);
+        }
+        const res = slideLine2048(line);
+        score2048 += res.gained;
+        for (let j = 0; j < 4; j++) {
+          const val = res.line[j];
+          if (dir === 'left' && grid2048[i][j] !== val) { grid2048[i][j] = val; moved = true; }
+          else if (dir === 'right' && grid2048[i][3 - j] !== val) { grid2048[i][3 - j] = val; moved = true; }
+          else if (dir === 'up' && grid2048[j][i] !== val) { grid2048[j][i] = val; moved = true; }
+          else if (dir === 'down' && grid2048[3 - j][i] !== val) { grid2048[3 - j][i] = val; moved = true; }
+        }
+      }
+      if (moved) {
+        spawnTile2048();
+        render2048();
+      }
+    }
+
+    function render2048() {
+      const container = document.getElementById('grid-2048');
+      const scoreEl = document.getElementById('score-2048');
+      if (scoreEl) scoreEl.textContent = String(score2048);
+      if (!container) return;
+      const colors = {
+        0: 'bg-slate-700/60 text-transparent',
+        2: 'bg-slate-200 text-slate-900',
+        4: 'bg-amber-100 text-slate-900',
+        8: 'bg-orange-400 text-white',
+        16: 'bg-orange-500 text-white',
+        32: 'bg-rose-500 text-white',
+        64: 'bg-red-600 text-white',
+        128: 'bg-amber-400 text-slate-950',
+        256: 'bg-yellow-400 text-slate-950',
+        512: 'bg-emerald-500 text-white',
+        1024: 'bg-cyan-500 text-white',
+        2048: 'bg-indigo-600 text-white'
+      };
+      container.innerHTML = '';
+      for (let r = 0; r < 4; r++) {
+        for (let c = 0; c < 4; c++) {
+          const v = grid2048[r][c];
+          const tile = document.createElement('div');
+          const style = colors[v] || 'bg-purple-600 text-white';
+          tile.className = `rounded-xl flex items-center justify-center font-black text-xl sm:text-2xl select-none transition-all ${style}`;
+          tile.textContent = v === 0 ? '' : String(v);
+          container.appendChild(tile);
+        }
+      }
+    }
+    window.init2048 = init2048;
+
+    // =========================================================
+    // GAME 2: SNAKE
+    // =========================================================
+    const snakeCanvas = document.getElementById('canvas-snake');
+    const snakeCtx = snakeCanvas ? snakeCanvas.getContext('2d') : null;
+    const SNAKE_GRID = 20;
+    let snakeBody = [];
+    let snakeDir = { x: 1, y: 0 };
+    let snakeNextDir = { x: 1, y: 0 };
+    let snakeFood = { x: 12, y: 10 };
+    let snakeScore = 0;
+    let snakeTimer = 0;
+    let snakeGameOver = false;
+
+    function initSnake() {
+      if (!snakeCanvas || !snakeCtx) return;
+      setupHiDpiCanvas(snakeCanvas, snakeCtx, 400, 400);
+      snakeBody = [{ x: 8, y: 10 }, { x: 7, y: 10 }, { x: 6, y: 10 }];
+      snakeDir = { x: 1, y: 0 };
+      snakeNextDir = { x: 1, y: 0 };
+      snakeScore = 0;
+      snakeTimer = 0;
+      snakeGameOver = false;
+      placeSnakeFood();
+      const sEl = document.getElementById('score-snake');
+      if (sEl) sEl.textContent = '0';
+    }
+
+    function placeSnakeFood() {
+      while (true) {
+        const fx = Math.floor(Math.random() * SNAKE_GRID);
+        const fy = Math.floor(Math.random() * SNAKE_GRID);
+        if (!snakeBody.some(seg => seg.x === fx && seg.y === fy)) {
+          snakeFood = { x: fx, y: fy };
+          break;
+        }
+      }
+    }
+
+    function stepSnake(dt) {
+      if (snakeGameOver) return;
+      snakeTimer += dt;
+      if (snakeTimer < 0.11) return;
+      snakeTimer = 0;
+      snakeDir = snakeNextDir;
+      const head = { x: snakeBody[0].x + snakeDir.x, y: snakeBody[0].y + snakeDir.y };
+      if (
+        head.x < 0 || head.x >= SNAKE_GRID ||
+        head.y < 0 || head.y >= SNAKE_GRID ||
+        snakeBody.some(s => s.x === head.x && s.y === head.y)
+      ) {
+        snakeGameOver = true;
+        return;
+      }
+      snakeBody.unshift(head);
+      if (head.x === snakeFood.x && head.y === snakeFood.y) {
+        snakeScore += 10;
+        const sEl = document.getElementById('score-snake');
+        if (sEl) sEl.textContent = String(snakeScore);
+        placeSnakeFood();
+      } else {
+        snakeBody.pop();
+      }
+    }
+
+    function drawSnake() {
+      if (!snakeCanvas || !snakeCtx) return;
+      const dpr = snakeCanvas._dpr || 1;
+      const cell = 400 / SNAKE_GRID;
+      snakeCtx.save();
+      snakeCtx.scale(dpr, dpr);
+      snakeCtx.fillStyle = '#0f172a';
+      snakeCtx.fillRect(0, 0, 400, 400);
+
+      snakeCtx.strokeStyle = 'rgba(148, 163, 184, 0.08)';
+      snakeCtx.lineWidth = 1;
+      for (let i = 0; i <= SNAKE_GRID; i++) {
+        snakeCtx.beginPath();
+        snakeCtx.moveTo(i * cell, 0);
+        snakeCtx.lineTo(i * cell, 400);
+        snakeCtx.stroke();
+        snakeCtx.beginPath();
+        snakeCtx.moveTo(0, i * cell);
+        snakeCtx.lineTo(400, i * cell);
+        snakeCtx.stroke();
+      }
+
+      snakeCtx.fillStyle = '#f43f5e';
+      snakeCtx.beginPath();
+      snakeCtx.arc(snakeFood.x * cell + cell * 0.5, snakeFood.y * cell + cell * 0.5, cell * 0.36, 0, Math.PI * 2);
+      snakeCtx.fill();
+
+      snakeBody.forEach((seg, idx) => {
+        snakeCtx.fillStyle = idx === 0 ? '#34d399' : '#10b981';
+        snakeCtx.beginPath();
+        snakeCtx.roundRect(seg.x * cell + 2, seg.y * cell + 2, cell - 4, cell - 4, 6);
+        snakeCtx.fill();
+      });
+
+      if (snakeGameOver) {
+        snakeCtx.fillStyle = 'rgba(2, 6, 23, 0.75)';
+        snakeCtx.fillRect(0, 0, 400, 400);
+        snakeCtx.fillStyle = '#f8fafc';
+        snakeCtx.font = '900 26px Inter, sans-serif';
+        snakeCtx.textAlign = 'center';
+        snakeCtx.fillText('GAME OVER', 200, 190);
+        snakeCtx.font = '600 13px Inter, sans-serif';
+        snakeCtx.fillStyle = '#94a3b8';
+        snakeCtx.fillText('Click Restart to play again', 200, 218);
+      }
+      snakeCtx.restore();
+    }
+
+    // =========================================================
+    // GAME 3: PAINTBALL SHOOT
+    // =========================================================
+    const pbCanvas = document.getElementById('canvas-paintball');
+    const pbCtx = pbCanvas ? pbCanvas.getContext('2d') : null;
+    let pbPlayer = { x: 360, y: 220, r: 16, hp: 100 };
+    let pbMouse = { x: 500, y: 220 };
+    let pbNoMouse = false;
+    let pbAutoFireTimer = 0;
+    let pbScore = 0;
+    let pbBullets = [];
+    let pbEnemies = [];
+    let pbSplatters = [];
+    const pbBunkers = [
+      { x: 170, y: 110, w: 70, h: 42 },
+      { x: 480, y: 110, w: 70, h: 42 },
+      { x: 325, y: 200, w: 70, h: 40 },
+      { x: 170, y: 295, w: 70, h: 42 },
+      { x: 480, y: 295, w: 70, h: 42 }
+    ];
+
+    function toggleNoMouseMode() {
+      pbNoMouse = !pbNoMouse;
+      const btn = document.getElementById('pb-nomouse-btn');
+      if (btn) {
+        btn.textContent = pbNoMouse ? 'No-Mouse: ON' : 'No-Mouse: OFF';
+        btn.className = pbNoMouse
+          ? 'px-3 py-2 rounded-xl bg-emerald-600 text-white text-xs font-bold border border-emerald-500 cursor-pointer'
+          : 'px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-bold border border-slate-700 cursor-pointer';
+      }
+    }
+
+    function initPaintball() {
+      if (!pbCanvas || !pbCtx) return;
+      setupHiDpiCanvas(pbCanvas, pbCtx, 720, 440);
+      pbPlayer = { x: 360, y: 220, r: 16, hp: 100 };
+      pbScore = 0;
+      pbBullets = [];
+      pbSplatters = [];
+      pbEnemies = [];
+      for (let i = 0; i < 5; i++) spawnPaintballEnemy();
+      updatePaintballHud();
+    }
+
+    function spawnPaintballEnemy() {
+      const edge = Math.floor(Math.random() * 4);
+      let x = 30, y = 30;
+      if (edge === 0) { x = Math.random() * 720; y = 24; }
+      else if (edge === 1) { x = 696; y = Math.random() * 440; }
+      else if (edge === 2) { x = Math.random() * 720; y = 416; }
+      else { x = 24; y = Math.random() * 440; }
+      pbEnemies.push({ x, y, r: 15, speed: 92 + Math.random() * 35, hitCooldown: 0 });
+    }
+
+    function firePaintballAt(tx, ty) {
+      if (pbPlayer.hp <= 0) return;
+      const ang = Math.atan2(ty - pbPlayer.y, tx - pbPlayer.x);
+      pbBullets.push({
+        x: pbPlayer.x + Math.cos(ang) * 20,
+        y: pbPlayer.y + Math.sin(ang) * 20,
+        vx: Math.cos(ang) * 480,
+        vy: Math.sin(ang) * 480,
+        color: '#38bdf8'
+      });
+    }
+
+    if (pbCanvas) {
+      pbCanvas.addEventListener('mousemove', e => {
+        const rect = pbCanvas.getBoundingClientRect();
+        pbMouse.x = e.clientX - rect.left;
+        pbMouse.y = e.clientY - rect.top;
+      });
+      pbCanvas.addEventListener('mousedown', e => {
+        if (activeGame !== 'paintball' || pbNoMouse) return;
+        const rect = pbCanvas.getBoundingClientRect();
+        firePaintballAt(e.clientX - rect.left, e.clientY - rect.top);
+      });
+    }
+
+    function resolvePbBunker(ent) {
+      for (const b of pbBunkers) {
+        const cx = Math.max(b.x, Math.min(b.x + b.w, ent.x));
+        const cy = Math.max(b.y, Math.min(b.y + b.h, ent.y));
+        const dx = ent.x - cx;
+        const dy = ent.y - cy;
+        const dist = Math.hypot(dx, dy);
+        if (dist < ent.r && dist > 0.001) {
+          ent.x += (dx / dist) * (ent.r - dist);
+          ent.y += (dy / dist) * (ent.r - dist);
+        }
+      }
+    }
+
+    function updatePaintballHud() {
+      const hpEl = document.getElementById('hp-paintball');
+      const scEl = document.getElementById('score-paintball');
+      if (hpEl) hpEl.textContent = String(Math.max(0, Math.round(pbPlayer.hp)));
+      if (scEl) scEl.textContent = String(pbScore);
+    }
+
+    function stepPaintball(dt) {
+      if (!pbCanvas || !pbCtx || pbPlayer.hp <= 0) return;
+      const mx = (keysDown['KeyD'] || keysDown['ArrowRight'] ? 1 : 0) - (keysDown['KeyA'] || keysDown['ArrowLeft'] ? 1 : 0);
+      const my = (keysDown['KeyS'] || keysDown['ArrowDown'] ? 1 : 0) - (keysDown['KeyW'] || keysDown['ArrowUp'] ? 1 : 0);
+      const len = Math.hypot(mx, my) || 1;
+      pbPlayer.x = Math.max(20, Math.min(700, pbPlayer.x + (mx / len) * 210 * dt));
+      pbPlayer.y = Math.max(20, Math.min(420, pbPlayer.y + (my / len) * 210 * dt));
+      resolvePbBunker(pbPlayer);
+
+      if (pbNoMouse && pbEnemies.length > 0) {
+        let nearest = pbEnemies[0];
+        let bestD = Infinity;
+        pbEnemies.forEach(en => {
+          const d = Math.hypot(en.x - pbPlayer.x, en.y - pbPlayer.y);
+          if (d < bestD) { bestD = d; nearest = en; }
+        });
+        pbMouse.x = nearest.x;
+        pbMouse.y = nearest.y;
+        pbAutoFireTimer += dt;
+        if (pbAutoFireTimer >= 0.24) {
+          pbAutoFireTimer = 0;
+          firePaintballAt(nearest.x, nearest.y);
+        }
+      }
+
+      for (let i = pbBullets.length - 1; i >= 0; i--) {
+        const b = pbBullets[i];
+        b.x += b.vx * dt;
+        b.y += b.vy * dt;
+        const hitWall = b.x < 0 || b.x > 720 || b.y < 0 || b.y > 440 ||
+          pbBunkers.some(bk => b.x > bk.x && b.x < bk.x + bk.w && b.y > bk.y && b.y < bk.y + bk.h);
+        if (hitWall) {
+          pbSplatters.push({ x: b.x, y: b.y, r: 9, color: b.color });
+          pbBullets.splice(i, 1);
+          continue;
+        }
+        for (let j = pbEnemies.length - 1; j >= 0; j--) {
+          const en = pbEnemies[j];
+          if (Math.hypot(b.x - en.x, b.y - en.y) < en.r + 5) {
+            pbSplatters.push({ x: en.x, y: en.y, r: 16, color: '#f97316' });
+            pbEnemies.splice(j, 1);
+            pbBullets.splice(i, 1);
+            pbScore++;
+            spawnPaintballEnemy();
+            updatePaintballHud();
+            break;
+          }
+        }
+      }
+
+      pbEnemies.forEach(en => {
+        en.hitCooldown = Math.max(0, en.hitCooldown - dt);
+        const ang = Math.atan2(pbPlayer.y - en.y, pbPlayer.x - en.x);
+        en.x += Math.cos(ang) * en.speed * dt;
+        en.y += Math.sin(ang) * en.speed * dt;
+        resolvePbBunker(en);
+        if (Math.hypot(en.x - pbPlayer.x, en.y - pbPlayer.y) < en.r + pbPlayer.r && en.hitCooldown <= 0) {
+          en.hitCooldown = 0.7;
+          pbPlayer.hp = Math.max(0, pbPlayer.hp - 15);
+          updatePaintballHud();
+        }
+      });
+    }
+
+    function drawPaintball() {
+      if (!pbCanvas || !pbCtx) return;
+      const dpr = pbCanvas._dpr || 1;
+      pbCtx.save();
+      pbCtx.scale(dpr, dpr);
+
+      // Textured turf arena floor + subtle grid & boundary lines
+      const turfGrad = pbCtx.createLinearGradient(0, 0, 0, 440);
+      turfGrad.addColorStop(0, '#14532d');
+      turfGrad.addColorStop(0.5, '#166534');
+      turfGrad.addColorStop(1, '#14532d');
+      pbCtx.fillStyle = turfGrad;
+      pbCtx.fillRect(0, 0, 720, 440);
+
+      pbCtx.strokeStyle = 'rgba(187, 247, 208, 0.08)';
+      pbCtx.lineWidth = 1;
+      for (let gx = 36; gx < 720; gx += 36) {
+        pbCtx.beginPath();
+        pbCtx.moveTo(gx, 0);
+        pbCtx.lineTo(gx, 440);
+        pbCtx.stroke();
+      }
+      for (let gy = 36; gy < 440; gy += 36) {
+        pbCtx.beginPath();
+        pbCtx.moveTo(0, gy);
+        pbCtx.lineTo(720, gy);
+        pbCtx.stroke();
+      }
+
+      // Arena center ring & perimeter trim
+      pbCtx.strokeStyle = 'rgba(226, 232, 240, 0.22)';
+      pbCtx.lineWidth = 2;
+      pbCtx.strokeRect(12, 12, 696, 416);
+      pbCtx.beginPath();
+      pbCtx.arc(360, 220, 56, 0, Math.PI * 2);
+      pbCtx.stroke();
+
+      pbSplatters.slice(-40).forEach(sp => {
+        pbCtx.fillStyle = sp.color + '66';
+        pbCtx.beginPath();
+        pbCtx.arc(sp.x, sp.y, sp.r, 0, Math.PI * 2);
+        pbCtx.fill();
+      });
+
+      // Textured inflatable/reinforced bunkers
+      pbBunkers.forEach(b => {
+        pbCtx.fillStyle = 'rgba(2, 6, 23, 0.35)';
+        pbCtx.beginPath();
+        pbCtx.roundRect(b.x + 3, b.y + 4, b.w, b.h, 8);
+        pbCtx.fill();
+
+        pbCtx.fillStyle = '#334155';
+        pbCtx.beginPath();
+        pbCtx.roundRect(b.x, b.y, b.w, b.h, 8);
+        pbCtx.fill();
+
+        pbCtx.strokeStyle = '#94a3b8';
+        pbCtx.lineWidth = 2;
+        pbCtx.strokeRect(b.x + 5, b.y + 5, b.w - 10, b.h - 10);
+
+        pbCtx.strokeStyle = 'rgba(148, 163, 184, 0.25)';
+        pbCtx.lineWidth = 1;
+        for (let sx = b.x + 14; sx < b.x + b.w - 8; sx += 12) {
+          pbCtx.beginPath();
+          pbCtx.moveTo(sx, b.y + 5);
+          pbCtx.lineTo(sx, b.y + b.h - 5);
+          pbCtx.stroke();
+        }
+      });
+
+      pbBullets.forEach(b => {
+        pbCtx.fillStyle = b.color;
+        pbCtx.beginPath();
+        pbCtx.arc(b.x, b.y, 5, 0, Math.PI * 2);
+        pbCtx.fill();
+      });
+
+      pbEnemies.forEach(en => {
+        pbCtx.fillStyle = '#f97316';
+        pbCtx.beginPath();
+        pbCtx.arc(en.x, en.y, en.r, 0, Math.PI * 2);
+        pbCtx.fill();
+      });
+
+      // Player + floating HP bar
+      pbCtx.fillStyle = '#38bdf8';
+      pbCtx.beginPath();
+      pbCtx.arc(pbPlayer.x, pbPlayer.y, pbPlayer.r, 0, Math.PI * 2);
+      pbCtx.fill();
+
+      pbCtx.fillStyle = '#0f172a';
+      pbCtx.fillRect(pbPlayer.x - 20, pbPlayer.y - 28, 40, 5);
+      pbCtx.fillStyle = '#22c55e';
+      pbCtx.fillRect(pbPlayer.x - 20, pbPlayer.y - 28, 40 * (pbPlayer.hp / 100), 5);
+
+      if (pbPlayer.hp <= 0) {
+        pbCtx.fillStyle = 'rgba(2, 6, 23, 0.78)';
+        pbCtx.fillRect(0, 0, 720, 440);
+        pbCtx.fillStyle = '#f8fafc';
+        pbCtx.font = '900 28px Inter, sans-serif';
+        pbCtx.textAlign = 'center';
+        pbCtx.fillText('TAGGED OUT!', 360, 210);
+        pbCtx.font = '600 14px Inter, sans-serif';
+        pbCtx.fillStyle = '#94a3b8';
+        pbCtx.fillText('Click Reset Arena to play again', 360, 240);
+      }
+      pbCtx.restore();
+    }
+
+    // =========================================================
+    // GAME 4: TIC-TAC-TOE
+    // =========================================================
+    let tttCells = Array(9).fill('');
+    let tttTurn = 'X';
+    let tttOver = false;
+
+    function initTicTacToe() {
+      tttCells = Array(9).fill('');
+      tttTurn = 'X';
+      tttOver = false;
+      const st = document.getElementById('ttt-status');
+      if (st) st.textContent = 'Your Turn (X)';
+      renderTicTacToe();
+    }
+
+    function checkTttWinner(board) {
+      const lines = [
+        [0,1,2],[3,4,5],[6,7,8],
+        [0,3,6],[1,4,7],[2,5,8],
+        [0,4,8],[2,4,6]
+      ];
+      for (const [a,b,c] of lines) {
+        if (board[a] && board[a] === board[b] && board[a] === board[c]) return board[a];
+      }
+      return board.includes('') ? null : 'DRAW';
+    }
+
+    function handleTttClick(idx) {
+      if (tttOver || tttCells[idx]) return;
+      tttCells[idx] = tttTurn;
+      let res = checkTttWinner(tttCells);
+      const st = document.getElementById('ttt-status');
+      const mode = document.getElementById('ttt-mode')?.value || 'ai';
+
+      if (res) {
+        tttOver = true;
+        if (st) st.textContent = res === 'DRAW' ? 'Draw Game!' : `${res} Wins!`;
+        renderTicTacToe();
+        return;
+      }
+
+      if (mode === 'ai' && tttTurn === 'X') {
+        tttTurn = 'O';
+        renderTicTacToe();
+        setTimeout(() => {
+          if (tttOver) return;
+          const move = getBestTttAiMove();
+          if (move !== -1) tttCells[move] = 'O';
+          const aiRes = checkTttWinner(tttCells);
+          if (aiRes) {
+            tttOver = true;
+            if (st) st.textContent = aiRes === 'DRAW' ? 'Draw Game!' : `${aiRes} Wins!`;
+          } else {
+            tttTurn = 'X';
+            if (st) st.textContent = 'Your Turn (X)';
+          }
+          renderTicTacToe();
+        }, 180);
+      } else {
+        tttTurn = tttTurn === 'X' ? 'O' : 'X';
+        if (st) st.textContent = `Player ${tttTurn}'s Turn`;
+        renderTicTacToe();
+      }
+    }
+
+    function getBestTttAiMove() {
+      for (const mark of ['O', 'X']) {
+        for (let i = 0; i < 9; i++) {
+          if (!tttCells[i]) {
+            tttCells[i] = mark;
+            const win = checkTttWinner(tttCells) === mark;
+            tttCells[i] = '';
+            if (win) return i;
+          }
+        }
+      }
+      if (!tttCells[4]) return 4;
+      const open = tttCells.map((v, i) => v === '' ? i : -1).filter(i => i !== -1);
+      return open.length ? open[Math.floor(Math.random() * open.length)] : -1;
+    }
+
+    function renderTicTacToe() {
+      const board = document.getElementById('ttt-board');
+      if (!board) return;
+      board.innerHTML = '';
+      tttCells.forEach((val, idx) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.onclick = () => handleTttClick(idx);
+        btn.className = 'rounded-2xl bg-slate-800 hover:bg-slate-700 border border-slate-700 flex items-center justify-center font-black text-6xl sm:text-7xl cursor-pointer transition ' +
+          (val === 'X' ? 'text-cyan-400' : 'text-amber-400');
+        btn.textContent = val;
+        board.appendChild(btn);
+      });
+    }
+
+    // =========================================================
+    // GAME 5: FLAPPY BIRD
+    // =========================================================
+    const flappyCanvas = document.getElementById('canvas-flappy');
+    const flappyCtx = flappyCanvas ? flappyCanvas.getContext('2d') : null;
+    let bird = { x: 95, y: 220, vy: 0, r: 15 };
+    let flappyPipes = [];
+    let flappyScore = 0;
+    let flappyOver = false;
+    let flappyPipeTimer = 0;
+
+    function initFlappy() {
+      if (!flappyCanvas || !flappyCtx) return;
+      setupHiDpiCanvas(flappyCanvas, flappyCtx, 380, 480);
+      bird = { x: 95, y: 220, vy: 0, r: 15 };
+      flappyPipes = [];
+      flappyScore = 0;
+      flappyOver = false;
+      flappyPipeTimer = 1.1;
+      const sc = document.getElementById('score-flappy');
+      if (sc) sc.textContent = '0';
+    }
+
+    function flapBird() {
+      if (flappyOver) {
+        initFlappy();
+        return;
+      }
+      bird.vy = -310;
+    }
+
+    if (flappyCanvas) {
+      flappyCanvas.addEventListener('mousedown', () => {
+        if (activeGame === 'flappy') flapBird();
+      });
+    }
+
+    function stepFlappy(dt) {
+      if (!flappyCanvas || !flappyCtx || flappyOver) return;
+      bird.vy += 860 * dt;
+      bird.y += bird.vy * dt;
+
+      flappyPipeTimer += dt;
+      if (flappyPipeTimer >= 1.55) {
+        flappyPipeTimer = 0;
+        const gapY = 110 + Math.random() * 210;
+        flappyPipes.push({ x: 400, gapY, gapH: 125, passed: false });
+      }
+
+      for (let i = flappyPipes.length - 1; i >= 0; i--) {
+        const p = flappyPipes[i];
+        p.x -= 165 * dt;
+        if (!p.passed && p.x + 26 < bird.x) {
+          p.passed = true;
+          flappyScore++;
+          const sc = document.getElementById('score-flappy');
+          if (sc) sc.textContent = String(flappyScore);
+        }
+        const inPipeX = bird.x + bird.r > p.x && bird.x - bird.r < p.x + 52;
+        const hitTop = bird.y - bird.r < p.gapY - p.gapH * 0.5;
+        const hitBot = bird.y + bird.r > p.gapY + p.gapH * 0.5;
+        if (inPipeX && (hitTop || hitBot)) flappyOver = true;
+        if (p.x < -70) flappyPipes.splice(i, 1);
+      }
+
+      if (bird.y - bird.r < 0 || bird.y + bird.r > 432) flappyOver = true;
+    }
+
+    function drawFlappy() {
+      if (!flappyCanvas || !flappyCtx) return;
+      const dpr = flappyCanvas._dpr || 1;
+      flappyCtx.save();
+      flappyCtx.scale(dpr, dpr);
+
+      const sky = flappyCtx.createLinearGradient(0, 0, 0, 432);
+      sky.addColorStop(0, '#0284c7');
+      sky.addColorStop(1, '#7dd3fc');
+      flappyCtx.fillStyle = sky;
+      flappyCtx.fillRect(0, 0, 380, 480);
+
+      // Clouds
+      flappyCtx.fillStyle = 'rgba(255, 255, 255, 0.65)';
+      [70, 210, 330].forEach((cx, idx) => {
+        flappyCtx.beginPath();
+        flappyCtx.arc(cx, 70 + idx * 24, 20, 0, Math.PI * 2);
+        flappyCtx.arc(cx + 18, 70 + idx * 24, 24, 0, Math.PI * 2);
+        flappyCtx.arc(cx + 36, 70 + idx * 24, 18, 0, Math.PI * 2);
+        flappyCtx.fill();
+      });
+
+      // Pipes with rim caps
+      flappyPipes.forEach(p => {
+        const topH = p.gapY - p.gapH * 0.5;
+        const botY = p.gapY + p.gapH * 0.5;
+        flappyCtx.fillStyle = '#16a34a';
+        flappyCtx.fillRect(p.x, 0, 52, topH);
+        flappyCtx.fillRect(p.x, botY, 52, 432 - botY);
+        flappyCtx.fillStyle = '#15803d';
+        flappyCtx.fillRect(p.x - 4, topH - 16, 60, 16);
+        flappyCtx.fillRect(p.x - 4, botY, 60, 16);
+      });
+
+      // Ground strip
+      flappyCtx.fillStyle = '#65a30d';
+      flappyCtx.fillRect(0, 432, 380, 12);
+      flappyCtx.fillStyle = '#92400e';
+      flappyCtx.fillRect(0, 444, 380, 36);
+
+      // Bird sprite
+      flappyCtx.save();
+      flappyCtx.translate(bird.x, bird.y);
+      flappyCtx.rotate(Math.max(-0.5, Math.min(0.7, bird.vy / 450)));
+      flappyCtx.fillStyle = '#facc15';
+      flappyCtx.beginPath();
+      flappyCtx.arc(0, 0, bird.r, 0, Math.PI * 2);
+      flappyCtx.fill();
+      flappyCtx.fillStyle = '#ffffff';
+      flappyCtx.beginPath();
+      flappyCtx.arc(6, -4, 4.5, 0, Math.PI * 2);
+      flappyCtx.fill();
+      flappyCtx.fillStyle = '#0f172a';
+      flappyCtx.beginPath();
+      flappyCtx.arc(7.5, -4, 2, 0, Math.PI * 2);
+      flappyCtx.fill();
+      flappyCtx.fillStyle = '#f97316';
+      flappyCtx.beginPath();
+      flappyCtx.moveTo(13, -2);
+      flappyCtx.lineTo(22, 2);
+      flappyCtx.lineTo(13, 6);
+      flappyCtx.closePath();
+      flappyCtx.fill();
+      flappyCtx.restore();
+
+      if (flappyOver) {
+        flappyCtx.fillStyle = 'rgba(2, 6, 23, 0.72)';
+        flappyCtx.fillRect(0, 0, 380, 480);
+        flappyCtx.fillStyle = '#f8fafc';
+        flappyCtx.font = '900 26px Inter, sans-serif';
+        flappyCtx.textAlign = 'center';
+        flappyCtx.fillText('CRASHED!', 190, 225);
+        flappyCtx.font = '600 13px Inter, sans-serif';
+        flappyCtx.fillStyle = '#cbd5e1';
+        flappyCtx.fillText('Click or press Space to retry', 190, 252);
+      }
+      flappyCtx.restore();
+    }
+
+    // =========================================================
+    // GAME 6: BRICK BREAKER
+    // =========================================================
+    const brickCanvas = document.getElementById('canvas-brick');
+    const brickCtx = brickCanvas ? brickCanvas.getContext('2d') : null;
+    let bbPaddle = { x: 260, y: 390, w: 110, h: 14 };
+    let bbBall = { x: 315, y: 365, vx: 220, vy: -240, r: 8 };
+    let bbBricks = [];
+    let bbScore = 0;
+    let bbLives = 3;
+
+    function initBrickBreaker() {
+      if (!brickCanvas || !brickCtx) return;
+      setupHiDpiCanvas(brickCanvas, brickCtx, 630, 420);
+      bbPaddle = { x: 260, y: 390, w: 110, h: 14 };
+      bbBall = { x: 315, y: 365, vx: 220, vy: -240, r: 8 };
+      bbScore = 0;
+      bbLives = 3;
+      bbBricks = [];
+      const rowColors = ['#f43f5e', '#f97316', '#eab308', '#22c55e', '#38bdf8'];
+      for (let r = 0; r < 5; r++) {
+        for (let c = 0; c < 9; c++) {
+          bbBricks.push({ x: 22 + c * 66, y: 36 + r * 26, w: 58, h: 18, color: rowColors[r], alive: true });
+        }
+      }
+      updateBrickHud();
+    }
+
+    function updateBrickHud() {
+      const lEl = document.getElementById('lives-brick');
+      const sEl = document.getElementById('score-brick');
+      if (lEl) lEl.textContent = String(bbLives);
+      if (sEl) sEl.textContent = String(bbScore);
+    }
+
+    if (brickCanvas) {
+      brickCanvas.addEventListener('mousemove', e => {
+        if (activeGame !== 'brick') return;
+        const rect = brickCanvas.getBoundingClientRect();
+        bbPaddle.x = Math.max(0, Math.min(630 - bbPaddle.w, e.clientX - rect.left - bbPaddle.w * 0.5));
+      });
+    }
+
+    function stepBrickBreaker(dt) {
+      if (!brickCanvas || !brickCtx || bbLives <= 0) return;
+      const move = (keysDown['ArrowRight'] || keysDown['KeyD'] ? 1 : 0) - (keysDown['ArrowLeft'] || keysDown['KeyA'] ? 1 : 0);
+      bbPaddle.x = Math.max(0, Math.min(630 - bbPaddle.w, bbPaddle.x + move * 420 * dt));
+
+      const steps = 4;
+      const subDt = dt / steps;
+      for (let s = 0; s < steps; s++) {
+        bbBall.x += bbBall.vx * subDt;
+        bbBall.y += bbBall.vy * subDt;
+
+        if (bbBall.x - bbBall.r < 0) { bbBall.x = bbBall.r; bbBall.vx = Math.abs(bbBall.vx); }
+        if (bbBall.x + bbBall.r > 630) { bbBall.x = 630 - bbBall.r; bbBall.vx = -Math.abs(bbBall.vx); }
+        if (bbBall.y - bbBall.r < 0) { bbBall.y = bbBall.r; bbBall.vy = Math.abs(bbBall.vy); }
+
+        // Paddle collision
+        if (
+          bbBall.vy > 0 &&
+          bbBall.x + bbBall.r >= bbPaddle.x &&
+          bbBall.x - bbBall.r <= bbPaddle.x + bbPaddle.w &&
+          bbBall.y + bbBall.r >= bbPaddle.y &&
+          bbBall.y - bbBall.r <= bbPaddle.y + bbPaddle.h
+        ) {
+          const hitNorm = (bbBall.x - (bbPaddle.x + bbPaddle.w * 0.5)) / (bbPaddle.w * 0.5);
+          bbBall.vx = hitNorm * 290;
+          bbBall.vy = -Math.abs(bbBall.vy);
+          bbBall.y = bbPaddle.y - bbBall.r;
+        }
+
+        // Brick collision (circle-vs-AABB)
+        for (const br of bbBricks) {
+          if (!br.alive) continue;
+          const cx = Math.max(br.x, Math.min(br.x + br.w, bbBall.x));
+          const cy = Math.max(br.y, Math.min(br.y + br.h, bbBall.y));
+          const dx = bbBall.x - cx;
+          const dy = bbBall.y - cy;
+          if (dx * dx + dy * dy <= bbBall.r * bbBall.r) {
+            br.alive = false;
+            bbScore += 20;
+            if (Math.abs(dx) > Math.abs(dy)) bbBall.vx = -bbBall.vx;
+            else bbBall.vy = -bbBall.vy;
+            updateBrickHud();
+            break;
+          }
+        }
+      }
+
+      if (bbBall.y > 430) {
+        bbLives--;
+        updateBrickHud();
+        bbBall = { x: bbPaddle.x + bbPaddle.w * 0.5, y: 365, vx: 220, vy: -240, r: 8 };
+      }
+    }
+
+    function drawBrickBreaker() {
+      if (!brickCanvas || !brickCtx) return;
+      const dpr = brickCanvas._dpr || 1;
+      brickCtx.save();
+      brickCtx.scale(dpr, dpr);
+      brickCtx.fillStyle = '#0f172a';
+      brickCtx.fillRect(0, 0, 630, 420);
+
+      bbBricks.forEach(br => {
+        if (!br.alive) return;
+        brickCtx.fillStyle = br.color;
+        brickCtx.beginPath();
+        brickCtx.roundRect(br.x, br.y, br.w, br.h, 5);
+        brickCtx.fill();
+      });
+
+      brickCtx.fillStyle = '#38bdf8';
+      brickCtx.beginPath();
+      brickCtx.roundRect(bbPaddle.x, bbPaddle.y, bbPaddle.w, bbPaddle.h, 7);
+      brickCtx.fill();
+
+      brickCtx.fillStyle = '#f8fafc';
+      brickCtx.beginPath();
+      brickCtx.arc(bbBall.x, bbBall.y, bbBall.r, 0, Math.PI * 2);
+      brickCtx.fill();
+
+      if (bbLives <= 0) {
+        brickCtx.fillStyle = 'rgba(2, 6, 23, 0.78)';
+        brickCtx.fillRect(0, 0, 630, 420);
+        brickCtx.fillStyle = '#f8fafc';
+        brickCtx.font = '900 26px Inter, sans-serif';
+        brickCtx.textAlign = 'center';
+        brickCtx.fillText('GAME OVER', 315, 200);
+        brickCtx.font = '600 13px Inter, sans-serif';
+        brickCtx.fillStyle = '#94a3b8';
+        brickCtx.fillText('Click Restart to play again', 315, 228);
+      }
+      brickCtx.restore();
+    }
+
+    // =========================================================
+    // GAME 7: COP CHASE (ORGANIC METRO GRID, RIGHT-HAND LANES, SIDEWALKS, TEXTURED BUILDINGS)
+    // =========================================================
+    const ccCanvas = document.getElementById('canvas-copchase');
+    const ccCtx = ccCanvas ? ccCanvas.getContext('2d') : null;
+
+    const CC_BLOCK_SPACING = 340;
+    const CC_ROAD_WIDTH = 96;
+    const CC_SIDEWALK_PAD = 18;
+    const CC_LANE_OFFSET = 22;
+
+    // Deterministic organic road coordinates so blocks vary naturally instead of a rigid uniform grid
+    function getCcRoadX(gx) {
+      if (gx === 0) return 0;
+      if (gx === 1) return 350;
+      const jitter = Math.sin(gx * 2.17) * 68 + Math.cos(gx * 1.13) * 28;
+      return gx * CC_BLOCK_SPACING + jitter;
+    }
+
+    function getCcRoadY(gy) {
+      if (gy === 0) return 0;
+      if (gy === -1) return -340;
+      if (gy === 1) return 340;
+      const jitter = Math.cos(gy * 1.91) * 68 + Math.sin(gy * 1.37) * 28;
+      return gy * CC_BLOCK_SPACING + jitter;
+    }
+
+    function getNearestCcRoadIndexX(x) {
+      let gx = Math.round(x / CC_BLOCK_SPACING);
+      while (x > (getCcRoadX(gx) + getCcRoadX(gx + 1)) * 0.5) gx++;
+      while (x < (getCcRoadX(gx - 1) + getCcRoadX(gx)) * 0.5) gx--;
+      return gx;
+    }
+
+    function getNearestCcRoadIndexY(y) {
+      let gy = Math.round(y / CC_BLOCK_SPACING);
+      while (y > (getCcRoadY(gy) + getCcRoadY(gy + 1)) * 0.5) gy++;
+      while (y < (getCcRoadY(gy - 1) + getCcRoadY(gy)) * 0.5) gy--;
+      return gy;
+    }
+
+    function getCcBlockIndexX(x) {
+      let bx = Math.floor(x / CC_BLOCK_SPACING);
+      while (x >= getCcRoadX(bx + 1)) bx++;
+      while (x < getCcRoadX(bx)) bx--;
+      return bx;
+    }
+
+    function getCcBlockIndexY(y) {
+      let by = Math.floor(y / CC_BLOCK_SPACING);
+      while (y >= getCcRoadY(by + 1)) by++;
+      while (y < getCcRoadY(by)) by--;
+      return by;
+    }
+
+    let ccRole = 'cop';
+    let ccScore = 0;
+    let ccTakedowns = 0;
+    let ccMissionTimer = 45;
+    let ccMissionCooldown = 0;
+    let ccMissionTarget = { x: 680, y: 340 };
+    let ccCustomCarColor = null;
+    let ccBaseWaypointActive = false;
+    let ccCopTouchTimestamps = [];
+    // Dedicated Police HQ (block 0, -1) and Criminal Hideout (block 0, 0) garage buildings with south entry bays
+    const CC_BASES = {
+      cop: {
+        bx: 0,
+        by: -1,
+        x: 170,
+        y: -170,
+        w: 132,
+        h: 120,
+        doorX: 170,
+        doorY: -110,
+        label: 'POLICE HQ GARAGE',
+        shortLabel: 'POLICE HQ',
+        color: '#2563eb'
+      },
+      criminal: {
+        bx: 0,
+        by: 0,
+        x: 170,
+        y: 170,
+        w: 132,
+        h: 120,
+        doorX: 170,
+        doorY: 230,
+        label: 'CRIMINAL HIDEOUT',
+        shortLabel: 'HIDEOUT',
+        color: '#ea580c'
+      }
+    };
+
+    function toggleCopChaseBaseWaypoint() {
+      ccBaseWaypointActive = !ccBaseWaypointActive;
+      const btn = document.getElementById('cc-waypoint-btn');
+      if (btn) {
+        btn.textContent = ccBaseWaypointActive ? 'Base Waypoint: ON' : 'Base Waypoint: OFF';
+        btn.className = ccBaseWaypointActive
+          ? 'px-3 py-1.5 rounded-xl bg-sky-600 text-white border border-sky-400 cursor-pointer'
+          : 'px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-sky-300 border border-slate-700 cursor-pointer';
+      }
+    }
+
+    if (ccCanvas) {
+      ccCanvas.addEventListener('click', e => {
+        if (activeGame !== 'copchase') return;
+        const rect = ccCanvas.getBoundingClientRect();
+        const clickX = e.clientX - rect.left;
+        const clickY = e.clientY - rect.top;
+        // Minimap region in top-right corner (W=920, H=480 -> x: 750..906, y: 14..170)
+        if (clickX >= 750 && clickX <= 906 && clickY >= 14 && clickY <= 170) {
+          toggleCopChaseBaseWaypoint();
+        }
+      });
+    }
+
+    let ccPlayer = {
+      x: 0,
+      y: 0,
+      vx: 0,
+      vy: 0,
+      angle: 0,
+      nitro: 100,
+      spinTimer: 0
+    };
+
+    let ccAiCars = [];
+
+    function setCopChaseCarColor(hex) {
+      ccCustomCarColor = hex;
+    }
+
+    function ccNormalizeAngle(a) {
+      while (a > Math.PI) a -= Math.PI * 2;
+      while (a < -Math.PI) a += Math.PI * 2;
+      return a;
+    }
+
+    function ccSteerTowardAngle(currentAngle, targetAngle, maxTurn) {
+      const diff = ccNormalizeAngle(targetAngle - currentAngle);
+      if (Math.abs(diff) < 0.03) return targetAngle;
+      return ccNormalizeAngle(currentAngle + Math.max(-maxTurn, Math.min(maxTurn, diff)));
+    }
+
+    function setCopChaseRole(role) {
+      ccRole = role;
+      const copBtn = document.getElementById('cc-role-cop');
+      const crimBtn = document.getElementById('cc-role-crim');
+      if (copBtn && crimBtn) {
+        copBtn.className = role === 'cop'
+          ? 'px-3 py-1 rounded-lg text-xs font-bold bg-blue-600 text-white cursor-pointer'
+          : 'px-3 py-1 rounded-lg text-xs font-bold text-slate-300 cursor-pointer';
+        crimBtn.className = role === 'criminal'
+          ? 'px-3 py-1 rounded-lg text-xs font-bold bg-orange-600 text-white cursor-pointer'
+          : 'px-3 py-1 rounded-lg text-xs font-bold text-slate-300 cursor-pointer';
+      }
+      initCopChase();
+    }
+
+    function getCcBlockBuildings(bx, by) {
+      // Reserve block (0, -1) for Police HQ Garage and block (0, 0) for Criminal Hideout Garage
+      if (bx === CC_BASES.cop.bx && by === CC_BASES.cop.by) {
+        const b = CC_BASES.cop;
+        const left = b.x - b.w * 0.5;
+        const top = b.y - b.h * 0.5;
+        const wall = 14;
+        const bayHalf = 28;
+        return [
+          { x: left, y: top, w: b.w, h: wall, color: '#1e3a8a', style: 1 }, // North wall
+          { x: left, y: top, w: wall, h: b.h, color: '#1e3a8a', style: 1 }, // West wall
+          { x: left + b.w - wall, y: top, w: wall, h: b.h, color: '#1e3a8a', style: 1 }, // East wall
+          { x: left, y: top + b.h - wall, w: b.w * 0.5 - bayHalf, h: wall, color: '#1e3a8a', style: 1 }, // South-left wall
+          { x: b.x + bayHalf, y: top + b.h - wall, w: b.w * 0.5 - bayHalf, h: wall, color: '#1e3a8a', style: 1 } // South-right wall
+        ];
+      }
+      if (bx === CC_BASES.criminal.bx && by === CC_BASES.criminal.by) {
+        const b = CC_BASES.criminal;
+        const left = b.x - b.w * 0.5;
+        const top = b.y - b.h * 0.5;
+        const wall = 14;
+        const bayHalf = 28;
+        return [
+          { x: left, y: top, w: b.w, h: wall, color: '#9a3412', style: 1 }, // North wall
+          { x: left, y: top, w: wall, h: b.h, color: '#9a3412', style: 1 }, // West wall
+          { x: left + b.w - wall, y: top, w: wall, h: b.h, color: '#9a3412', style: 1 }, // East wall
+          { x: left, y: top + b.h - wall, w: b.w * 0.5 - bayHalf, h: wall, color: '#9a3412', style: 1 }, // South-left wall
+          { x: b.x + bayHalf, y: top + b.h - wall, w: b.w * 0.5 - bayHalf, h: wall, color: '#9a3412', style: 1 } // South-right wall
+        ];
+      }
+
+      const roadHalf = CC_ROAD_WIDTH * 0.5;
+      const left = getCcRoadX(bx) + roadHalf + CC_SIDEWALK_PAD;
+      const right = getCcRoadX(bx + 1) - roadHalf - CC_SIDEWALK_PAD;
+      const top = getCcRoadY(by) + roadHalf + CC_SIDEWALK_PAD;
+      const bottom = getCcRoadY(by + 1) - roadHalf - CC_SIDEWALK_PAD;
+      const blockW = Math.max(80, right - left);
+      const blockH = Math.max(80, bottom - top);
+
+      const seed = Math.abs((bx * 73856093) ^ (by * 19349663));
+      const palette = ['#1e293b', '#273549', '#1f2d3d', '#2b394f'];
+      const layout = seed % 4;
+
+      if (layout === 0) {
+        // Large corporate tower + side annex
+        const splitX = blockW * 0.58;
+        return [
+          { x: left, y: top, w: splitX - 8, h: blockH, color: palette[seed % palette.length], style: 0 },
+          { x: left + splitX + 8, y: top, w: blockW - splitX - 8, h: blockH * 0.46, color: palette[(seed + 1) % palette.length], style: 1 },
+          { x: left + splitX + 8, y: top + blockH * 0.54, w: blockW - splitX - 8, h: blockH * 0.46, color: palette[(seed + 2) % palette.length], style: 2 }
+        ];
+      } else if (layout === 1) {
+        // East-West avenue split with courtyard gap
+        const splitY = blockH * 0.48;
+        return [
+          { x: left, y: top, w: blockW, h: splitY - 8, color: palette[seed % palette.length], style: 2 },
+          { x: left, y: top + splitY + 8, w: blockW * 0.46, h: blockH - splitY - 8, color: palette[(seed + 1) % palette.length], style: 0 },
+          { x: left + blockW * 0.54, y: top + splitY + 8, w: blockW * 0.46, h: blockH - splitY - 8, color: palette[(seed + 3) % palette.length], style: 1 }
+        ];
+      } else if (layout === 2) {
+        // Park plaza block with smaller corner structures
+        return [
+          { x: left, y: top, w: blockW * 0.42, h: blockH * 0.42, color: palette[seed % palette.length], style: 1 },
+          { x: left + blockW * 0.56, y: top + blockH * 0.56, w: blockW * 0.44, h: blockH * 0.44, color: palette[(seed + 2) % palette.length], style: 0 }
+        ];
+      }
+
+      const halfW = blockW * 0.5 - 8;
+      const halfH = blockH * 0.5 - 8;
+      return [
+        { x: left, y: top, w: halfW, h: halfH, color: palette[seed % palette.length], style: seed % 3 },
+        { x: left + halfW + 16, y: top, w: halfW, h: halfH, color: palette[(seed + 1) % palette.length], style: (seed + 1) % 3 },
+        { x: left, y: top + halfH + 16, w: halfW, h: halfH, color: palette[(seed + 2) % palette.length], style: (seed + 2) % 3 },
+        { x: left + halfW + 16, y: top + halfH + 16, w: halfW, h: halfH, color: palette[(seed + 3) % palette.length], style: (seed + 3) % 3 }
+      ];
+    }
+
+    function getNearbyCcBuildings(x, y, restrictTeam) {
+      const bx = getCcBlockIndexX(x);
+      const by = getCcBlockIndexY(y);
+      const list = [];
+      for (let ix = bx - 1; ix <= bx + 1; ix++) {
+        for (let iy = by - 1; iy <= by + 1; iy++) {
+          list.push(...getCcBlockBuildings(ix, iy));
+        }
+      }
+      // Team-exclusive garage door barriers (Police HQ for Police only, Criminal Hideout for Criminal only)
+      if (restrictTeam !== 'cop') {
+        const b = CC_BASES.cop;
+        list.push({ x: b.x - 32, y: b.y + b.h * 0.5 - 14, w: 64, h: 14 });
+      }
+      if (restrictTeam !== 'criminal') {
+        const b = CC_BASES.criminal;
+        list.push({ x: b.x - 32, y: b.y + b.h * 0.5 - 14, w: 64, h: 14 });
+      }
+      return list;
+    }
+
+    function resolveCcBuildingCollisions(entity, radius, restrictTeam) {
+      const blds = getNearbyCcBuildings(entity.x, entity.y, restrictTeam);
+      for (let pass = 0; pass < 2; pass++) {
+        for (const b of blds) {
+          const cx = Math.max(b.x, Math.min(b.x + b.w, entity.x));
+          const cy = Math.max(b.y, Math.min(b.y + b.h, entity.y));
+          const dx = entity.x - cx;
+          const dy = entity.y - cy;
+          const dist = Math.hypot(dx, dy);
+          if (dist < radius) {
+            if (dist > 0.0001) {
+              const overlap = radius - dist;
+              entity.x += (dx / dist) * overlap;
+              entity.y += (dy / dist) * overlap;
+            } else {
+              entity.x += radius;
+            }
+          }
+        }
+      }
+    }
+
+    function assignCopChaseMission() {
+      const gx = getNearestCcRoadIndexX(ccPlayer.x) + (Math.random() < 0.5 ? 2 : -2);
+      const gy = getNearestCcRoadIndexY(ccPlayer.y) + (Math.random() < 0.5 ? 2 : -2);
+      ccMissionTarget = { x: getCcRoadX(gx), y: getCcRoadY(gy) };
+      ccMissionTimer = 45;
+      ccMissionCooldown = 6;
+      const el = document.getElementById('cc-mission-text');
+      if (el) {
+        el.textContent = ccRole === 'cop'
+          ? 'Intercept dark orange criminal vehicles or secure the beacon sector!'
+          : 'Evade police cruisers and reach the extraction beacon!';
+      }
+    }
+
+    function initCopChase() {
+      if (!ccCanvas || !ccCtx) return;
+      setupHiDpiCanvas(ccCanvas, ccCtx, 920, 480);
+      ccScore = 0;
+      ccTakedowns = 0;
+      ccCopTouchTimestamps = [];
+      ccPlayer = {
+        x: 0,
+        y: 0,
+        vx: 0,
+        vy: 0,
+        angle: 0,
+        nitro: 100,
+        spinTimer: 0
+      };
+      ccCustomCarColor = null;
+
+      ccAiCars = [];
+      const types = ['cop', 'cop', 'criminal', 'criminal', 'civilian', 'civilian', 'civilian'];
+      types.forEach((type, idx) => {
+        const roadIdx = idx - 2;
+        const horiz = idx % 2 === 0;
+        const heading = horiz ? (idx % 4 === 0 ? 0 : Math.PI) : (idx % 4 === 1 ? Math.PI * 0.5 : -Math.PI * 0.5);
+        // Place civilians in the right-hand lane of their direction of travel
+        const laneShift = type === 'civilian' ? CC_LANE_OFFSET : 0;
+        let sx = horiz ? getCcRoadX(roadIdx) + 140 : getCcRoadX(roadIdx);
+        let sy = horiz ? getCcRoadY(roadIdx) : getCcRoadY(roadIdx) + 140;
+        if (horiz) {
+          sy += Math.cos(heading) >= 0 ? laneShift : -laneShift;
+        } else {
+          sx += Math.sin(heading) >= 0 ? -laneShift : laneShift;
+        }
+        ccAiCars.push({
+          type,
+          x: sx,
+          y: sy,
+          angle: heading,
+          speed: type === 'cop' ? 215 : type === 'criminal' ? 225 : 150,
+          turnCooldown: 0,
+          pitCooldown: 0,
+          erraticPhase: Math.random() * Math.PI * 2,
+          erraticTimer: 0.6 + Math.random() * 1.2,
+          awareOfPlayer: false
+        });
+      });
+
+      assignCopChaseMission();
+      updateCopChaseHud();
+    }
+
+    function updateCopChaseHud() {
+      const s = document.getElementById('cc-score');
+      const t = document.getElementById('cc-takedowns');
+      const n = document.getElementById('cc-nitro');
+      const tm = document.getElementById('cc-mission-timer');
+      if (s) s.textContent = String(Math.floor(ccScore));
+      if (t) t.textContent = String(ccTakedowns);
+      if (n) n.textContent = Math.round(ccPlayer.nitro) + '%';
+      if (tm) tm.textContent = Math.max(0, Math.ceil(ccMissionTimer)) + 's';
+    }
+
+    function ccPickRoadHeading(car, goalX, goalY) {
+      const dirs = [0, Math.PI * 0.5, Math.PI, -Math.PI * 0.5];
+      let bestDir = car.angle;
+      let bestScore = Infinity;
+      for (const d of dirs) {
+        if (Math.abs(ccNormalizeAngle(d - car.angle)) > Math.PI * 0.85) continue;
+        const testX = car.x + Math.cos(d) * 70;
+        const testY = car.y + Math.sin(d) * 70;
+        const blds = getNearbyCcBuildings(testX, testY);
+        const blocked = blds.some(b => testX > b.x - 16 && testX < b.x + b.w + 16 && testY > b.y - 16 && testY < b.y + b.h + 16);
+        if (blocked) continue;
+        const distToGoal = goalX !== null ? Math.hypot(goalX - testX, goalY - testY) : Math.random() * 100;
+        if (distToGoal < bestScore) {
+          bestScore = distToGoal;
+          bestDir = d;
+        }
+      }
+      return bestDir;
+    }
+
+    function stepCopChase(dt) {
+      if (!ccCanvas || !ccCtx) return;
+
+      if (ccMissionCooldown > 0) ccMissionCooldown = Math.max(0, ccMissionCooldown - dt);
+      ccMissionTimer = Math.max(0, ccMissionTimer - dt);
+      if (ccMissionTimer <= 0 && ccMissionCooldown <= 0) {
+        assignCopChaseMission();
+      }
+
+      const accel = (keysDown['KeyW'] || keysDown['ArrowUp']) ? 1 : (keysDown['KeyS'] || keysDown['ArrowDown']) ? -0.7 : 0;
+      const steer = (keysDown['KeyD'] || keysDown['ArrowRight'] ? 1 : 0) - (keysDown['KeyA'] || keysDown['ArrowLeft'] ? 1 : 0);
+      const boosting = keysDown['Space'] && ccPlayer.nitro > 4;
+
+      if (boosting) {
+        ccPlayer.nitro = Math.max(0, ccPlayer.nitro - 28 * dt);
+      } else {
+        ccPlayer.nitro = Math.min(100, ccPlayer.nitro + 12 * dt);
+      }
+
+      const topSpeed = boosting ? 430 : 310;
+      const forwardX = Math.cos(ccPlayer.angle);
+      const forwardY = Math.sin(ccPlayer.angle);
+
+      ccPlayer.vx += forwardX * accel * 560 * dt;
+      ccPlayer.vy += forwardY * accel * 560 * dt;
+
+      ccPlayer.vx *= Math.pow(0.14, dt);
+      ccPlayer.vy *= Math.pow(0.14, dt);
+
+      const spd = Math.hypot(ccPlayer.vx, ccPlayer.vy);
+      if (spd > topSpeed) {
+        ccPlayer.vx = (ccPlayer.vx / spd) * topSpeed;
+        ccPlayer.vy = (ccPlayer.vy / spd) * topSpeed;
+      }
+
+      if (ccPlayer.spinTimer > 0) {
+        ccPlayer.spinTimer = Math.max(0, ccPlayer.spinTimer - dt);
+        ccPlayer.angle = ccNormalizeAngle(ccPlayer.angle + 6.8 * dt);
+      } else if (spd > 15) {
+        ccPlayer.angle = ccNormalizeAngle(ccPlayer.angle + steer * 3.1 * dt);
+      }
+
+      ccPlayer.x += ccPlayer.vx * dt;
+      ccPlayer.y += ccPlayer.vy * dt;
+      resolveCcBuildingCollisions(ccPlayer, 18, ccRole);
+
+      // Check if player drove inside their team's exclusive garage building
+      const garageBar = document.getElementById('cc-garage-bar');
+      const baseBadge = document.getElementById('cc-base-badge');
+      const myBase = CC_BASES[ccRole];
+      const insideMyBase =
+        Math.abs(ccPlayer.x - myBase.x) < myBase.w * 0.5 - 12 &&
+        Math.abs(ccPlayer.y - myBase.y) < myBase.h * 0.5 - 12;
+
+      if (insideMyBase && ccBaseWaypointActive) {
+        toggleCopChaseBaseWaypoint();
+      }
+
+      if (garageBar) {
+        if (insideMyBase) {
+          garageBar.classList.remove('hidden');
+          garageBar.classList.add('flex');
+          ccPlayer.nitro = Math.min(100, ccPlayer.nitro + 40 * dt);
+          if (baseBadge) {
+            baseBadge.textContent = myBase.label;
+            baseBadge.style.backgroundColor = myBase.color;
+          }
+        } else {
+          garageBar.classList.add('hidden');
+          garageBar.classList.remove('flex');
+        }
+      }
+
+      // Beacon check
+      if (Math.hypot(ccPlayer.x - ccMissionTarget.x, ccPlayer.y - ccMissionTarget.y) < 55 && ccMissionCooldown <= 0) {
+        ccScore += 250;
+        assignCopChaseMission();
+      }
+
+      // AI cars
+      ccAiCars.forEach(car => {
+        car.turnCooldown = Math.max(0, car.turnCooldown - dt);
+        car.pitCooldown = Math.max(0, car.pitCooldown - dt);
+
+        // Respawn far AI near player's infinite grid sector
+        if (Math.hypot(car.x - ccPlayer.x, car.y - ccPlayer.y) > 1350) {
+          const gx = getNearestCcRoadIndexX(ccPlayer.x) + (Math.random() < 0.5 ? 2 : -2);
+          const gy = getNearestCcRoadIndexY(ccPlayer.y) + (Math.random() < 0.5 ? 1 : -1);
+          car.x = getCcRoadX(gx);
+          car.y = getCcRoadY(gy) + (car.type === 'civilian' ? CC_LANE_OFFSET : 0);
+          car.angle = 0;
+          car.awareOfPlayer = false;
+        }
+
+        const nearGx = getNearestCcRoadIndexX(car.x);
+        const nearGy = getNearestCcRoadIndexY(car.y);
+        const nearIx = getCcRoadX(nearGx);
+        const nearIy = getCcRoadY(nearGy);
+        const atIntersection = Math.hypot(car.x - nearIx, car.y - nearIy) < 34;
+
+        let goalX = null;
+        let goalY = null;
+        let activeSpeed = car.speed;
+
+        if (car.type === 'cop') {
+          // Police actively search for and pursue criminals (and ram / PIT maneuver player on Criminal team)
+          let target = null;
+          let bestD = Infinity;
+          if (ccRole === 'criminal') {
+            activeSpeed = Math.min(activeSpeed, 182);
+            const distToPlayer = Math.hypot(ccPlayer.x - car.x, ccPlayer.y - car.y);
+            if (distToPlayer < 950) {
+              car.awareOfPlayer = true;
+            }
+            if (car.awareOfPlayer) {
+              target = ccPlayer;
+              bestD = distToPlayer;
+              // Moderate boost when closing in on criminal player, still kept slower than top criminal speed
+              if (distToPlayer < 260) {
+                activeSpeed = 232;
+              }
+            }
+          }
+          ccAiCars.forEach(other => {
+            if (other.type === 'criminal') {
+              const d = Math.hypot(other.x - car.x, other.y - car.y);
+              if (d < bestD) { bestD = d; target = other; }
+            }
+          });
+          if (target) {
+            goalX = target.x;
+            goalY = target.y;
+          } else if (ccRole === 'criminal') {
+            goalX = ccPlayer.x;
+            goalY = ccPlayer.y;
+          }
+        } else if (car.type === 'criminal') {
+          // Erratic driving timer & swerve phase
+          car.erraticPhase += dt * 7.5;
+          car.erraticTimer -= dt;
+          if (car.erraticTimer <= 0) {
+            car.erraticTimer = 0.7 + Math.random() * 1.1;
+            car.speed = 205 + Math.random() * 55;
+            if (atIntersection && Math.random() < 0.65) {
+              car.angle = ccPickRoadHeading(car, null, null);
+              car.turnCooldown = 0.45;
+            }
+          }
+
+          // Flee away from nearest cop
+          let threat = ccRole === 'cop' ? ccPlayer : null;
+          if (threat) {
+            goalX = car.x + (car.x - threat.x);
+            goalY = car.y + (car.y - threat.y);
+          }
+        }
+
+        if (atIntersection && car.turnCooldown <= 0) {
+          const nextHeading = ccPickRoadHeading(car, goalX, goalY);
+          if (Math.abs(ccNormalizeAngle(nextHeading - car.angle)) > 0.2) {
+            car.angle = nextHeading;
+            car.turnCooldown = car.type === 'criminal' ? 0.45 : 0.7;
+          }
+        } else if (car.type === 'cop' && ccRole === 'criminal' && car.awareOfPlayer && Math.hypot(ccPlayer.x - car.x, ccPlayer.y - car.y) < 190) {
+          // Close-range ramming & PIT maneuver angle aimed at rear quarter panel of criminal player
+          const rearQuarterX = ccPlayer.x - Math.cos(ccPlayer.angle) * 18;
+          const rearQuarterY = ccPlayer.y - Math.sin(ccPlayer.angle) * 18;
+          const pitAngle = Math.atan2(rearQuarterY - car.y, rearQuarterX - car.x);
+          car.angle = ccSteerTowardAngle(car.angle, pitAngle, 4.2 * dt);
+        } else {
+          // Lane centering: civilians strictly hold the right-hand lane instead of driving in the middle
+          const swerve = car.type === 'criminal' ? Math.sin(car.erraticPhase) * 18 : 0;
+          const distToHorizRoad = Math.abs(car.y - nearIy);
+          const distToVertRoad = Math.abs(car.x - nearIx);
+          if (distToHorizRoad < distToVertRoad) {
+            const goingEast = Math.cos(car.angle) >= 0;
+            const desiredDir = goingEast ? 0 : Math.PI;
+            const rightLaneOffset = car.type === 'civilian' ? (goingEast ? CC_LANE_OFFSET : -CC_LANE_OFFSET) : 0;
+            car.angle = ccSteerTowardAngle(car.angle, desiredDir + (swerve * 0.012), 2.8 * dt);
+            car.y += ((nearIy + rightLaneOffset + swerve) - car.y) * Math.min(1, 4.5 * dt);
+          } else {
+            const goingSouth = Math.sin(car.angle) >= 0;
+            const desiredDir = goingSouth ? Math.PI * 0.5 : -Math.PI * 0.5;
+            const rightLaneOffset = car.type === 'civilian' ? (goingSouth ? -CC_LANE_OFFSET : CC_LANE_OFFSET) : 0;
+            car.angle = ccSteerTowardAngle(car.angle, desiredDir + (swerve * 0.012), 2.8 * dt);
+            car.x += ((nearIx + rightLaneOffset + swerve) - car.x) * Math.min(1, 4.5 * dt);
+          }
+        }
+
+        car.x += Math.cos(car.angle) * activeSpeed * dt;
+        car.y += Math.sin(car.angle) * activeSpeed * dt;
+        resolveCcBuildingCollisions(car, 17, car.type);
+
+        // Collision / takedown / cop PIT maneuver check
+        const dPlayer = Math.hypot(car.x - ccPlayer.x, car.y - ccPlayer.y);
+        if (dPlayer < 34) {
+          if (ccRole === 'cop' && car.type === 'criminal') {
+            ccScore += 150;
+            ccTakedowns++;
+            const gx = getNearestCcRoadIndexX(ccPlayer.x) + 2;
+            const gy = getNearestCcRoadIndexY(ccPlayer.y) - 1;
+            car.x = getCcRoadX(gx);
+            car.y = getCcRoadY(gy);
+          } else if (ccRole === 'criminal' && car.type === 'cop') {
+            // Cop rams you and executes a PIT maneuver spinout on rear/side impact
+            const nowSec = performance.now() / 1000;
+            ccCopTouchTimestamps.push(nowSec);
+            ccCopTouchTimestamps = ccCopTouchTimestamps.filter(t => nowSec - t <= 3);
+            if (ccCopTouchTimestamps.length >= 3) {
+              ccScore = 0;
+              ccCopTouchTimestamps = [];
+              ccPlayer.x = CC_BASES.criminal.x;
+              ccPlayer.y = CC_BASES.criminal.y;
+              ccPlayer.vx = 0;
+              ccPlayer.vy = 0;
+              ccPlayer.spinTimer = 0;
+              break;
+            }
+
+            const impactAngle = Math.atan2(ccPlayer.y - car.y, ccPlayer.x - car.x);
+            ccPlayer.vx += Math.cos(impactAngle) * 240;
+            ccPlayer.vy += Math.sin(impactAngle) * 240;
+            ccPlayer.x += Math.cos(impactAngle) * 16;
+            ccPlayer.y += Math.sin(impactAngle) * 16;
+            if (car.pitCooldown <= 0) {
+              car.pitCooldown = 2.2;
+              ccPlayer.spinTimer = 0.55;
+              ccScore = Math.max(0, ccScore - 35);
+            }
+          } else {
+            const pushA = Math.atan2(ccPlayer.y - car.y, ccPlayer.x - car.x);
+            ccPlayer.x += Math.cos(pushA) * 14;
+            ccPlayer.y += Math.sin(pushA) * 14;
+          }
+        }
+      });
+
+      if (ccRole === 'criminal') {
+        ccScore += 15 * dt;
+      }
+
+      updateCopChaseHud();
+    }
+
+    function drawCcCarSprite(ctx, x, y, angle, bodyColor, isPoliceCar) {
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.rotate(angle);
+
+      // Shadow
+      ctx.fillStyle = 'rgba(2, 6, 23, 0.45)';
+      ctx.beginPath();
+      ctx.roundRect(-20, -10, 42, 22, 6);
+      ctx.fill();
+
+      // Main chassis (no white outline on cop/criminal cars)
+      ctx.fillStyle = bodyColor;
+      ctx.beginPath();
+      ctx.roundRect(-21, -11, 42, 22, 6);
+      ctx.fill();
+
+      // Windshield & rear glass
+      ctx.fillStyle = '#0f172a';
+      ctx.beginPath();
+      ctx.roundRect(-4, -8.5, 14, 17, 3);
+      ctx.fill();
+      ctx.beginPath();
+      ctx.roundRect(-16, -8, 7, 16, 2);
+      ctx.fill();
+
+      // Headlights
+      ctx.fillStyle = '#fef08a';
+      ctx.fillRect(19, -8.5, 2.5, 4.5);
+      ctx.fillRect(19, 4, 2.5, 4.5);
+
+      if (isPoliceCar) {
+        const flash = Math.floor(performance.now() / 160) % 2 === 0;
+        ctx.fillStyle = flash ? '#ef4444' : '#3b82f6';
+        ctx.fillRect(-3, -7, 4, 6.5);
+        ctx.fillStyle = flash ? '#3b82f6' : '#ef4444';
+        ctx.fillRect(-3, 0.5, 4, 6.5);
+      }
+
+      ctx.restore();
+    }
+
+    function drawCopChase() {
+      if (!ccCanvas || !ccCtx) return;
+      const dpr = ccCanvas._dpr || 1;
+      const W = 920;
+      const H = 480;
+      const camX = ccPlayer.x - W * 0.5;
+      const camY = ccPlayer.y - H * 0.5;
+
+      ccCtx.save();
+      ccCtx.scale(dpr, dpr);
+
+      // Asphalt base
+      ccCtx.fillStyle = '#1e293b';
+      ccCtx.fillRect(0, 0, W, H);
+
+      ccCtx.save();
+      ccCtx.translate(-camX, -camY);
+
+      const minGx = getCcBlockIndexX(camX) - 1;
+      const maxGx = getCcBlockIndexX(camX + W) + 2;
+      const minGy = getCcBlockIndexY(camY) - 1;
+      const maxGy = getCcBlockIndexY(camY + H) + 2;
+
+      // Organic road corridors
+      ccCtx.fillStyle = '#0f172a';
+      for (let gx = minGx; gx <= maxGx; gx++) {
+        const rx = getCcRoadX(gx);
+        ccCtx.fillRect(rx - CC_ROAD_WIDTH * 0.5, camY - 40, CC_ROAD_WIDTH, H + 80);
+      }
+      for (let gy = minGy; gy <= maxGy; gy++) {
+        const ry = getCcRoadY(gy);
+        ccCtx.fillRect(camX - 40, ry - CC_ROAD_WIDTH * 0.5, W + 80, CC_ROAD_WIDTH);
+      }
+
+      // Sidewalks & green park plazas bordering every irregular block
+      for (let bx = minGx; bx < maxGx; bx++) {
+        for (let by = minGy; by < maxGy; by++) {
+          const swX = getCcRoadX(bx) + CC_ROAD_WIDTH * 0.5;
+          const swY = getCcRoadY(by) + CC_ROAD_WIDTH * 0.5;
+          const swW = getCcRoadX(bx + 1) - getCcRoadX(bx) - CC_ROAD_WIDTH;
+          const swH = getCcRoadY(by + 1) - getCcRoadY(by) - CC_ROAD_WIDTH;
+          if (swW <= 20 || swH <= 20) continue;
+
+          const seed = Math.abs((bx * 73856093) ^ (by * 19349663));
+          const isParkBlock = (seed % 4 === 2) && !(bx === 0 && (by === 0 || by === -1));
+
+          ccCtx.fillStyle = '#64748b';
+          ccCtx.beginPath();
+          ccCtx.roundRect(swX, swY, swW, swH, 10);
+          ccCtx.fill();
+
+          if (isParkBlock) {
+            ccCtx.fillStyle = '#14532d';
+            ccCtx.beginPath();
+            ccCtx.roundRect(swX + 12, swY + 12, swW - 24, swH - 24, 8);
+            ccCtx.fill();
+          }
+
+          // Inner sidewalk slab line & curb edge
+          ccCtx.strokeStyle = '#94a3b8';
+          ccCtx.lineWidth = 2;
+          ccCtx.strokeRect(swX + 2, swY + 2, swW - 4, swH - 4);
+          ccCtx.strokeStyle = 'rgba(15, 23, 42, 0.35)';
+          ccCtx.lineWidth = 1;
+          ccCtx.strokeRect(swX + 9, swY + 9, swW - 18, swH - 18);
+        }
+      }
+
+      // World-anchored yellow center dashed markings & white crosswalks
+      ccCtx.strokeStyle = 'rgba(250, 204, 21, 0.55)';
+      ccCtx.lineWidth = 2;
+      ccCtx.setLineDash([20, 18]);
+      for (let gx = minGx; gx <= maxGx; gx++) {
+        const rx = getCcRoadX(gx);
+        const startY = Math.floor((camY - 40) / 38) * 38;
+        ccCtx.beginPath();
+        ccCtx.moveTo(rx, startY);
+        ccCtx.lineTo(rx, camY + H + 40);
+        ccCtx.stroke();
+      }
+      for (let gy = minGy; gy <= maxGy; gy++) {
+        const ry = getCcRoadY(gy);
+        const startX = Math.floor((camX - 40) / 38) * 38;
+        ccCtx.beginPath();
+        ccCtx.moveTo(startX, ry);
+        ccCtx.lineTo(camX + W + 40, ry);
+        ccCtx.stroke();
+      }
+      ccCtx.setLineDash([]);
+
+      // Textured city block buildings (rooftop tiers, HVAC units, skylight grids)
+      for (let bx = minGx; bx < maxGx; bx++) {
+        for (let by = minGy; by < maxGy; by++) {
+          const blds = getCcBlockBuildings(bx, by);
+          blds.forEach(b => {
+            // Building shadow
+            ccCtx.fillStyle = 'rgba(2, 6, 23, 0.38)';
+            ccCtx.beginPath();
+            ccCtx.roundRect(b.x + 4, b.y + 4, b.w, b.h, 8);
+            ccCtx.fill();
+
+            // Main roof slab
+            ccCtx.fillStyle = b.color;
+            ccCtx.beginPath();
+            ccCtx.roundRect(b.x, b.y, b.w, b.h, 8);
+            ccCtx.fill();
+
+            // Recessed rooftop terrace
+            ccCtx.fillStyle = 'rgba(15, 23, 42, 0.38)';
+            ccCtx.beginPath();
+            ccCtx.roundRect(b.x + 8, b.y + 8, b.w - 16, b.h - 16, 5);
+            ccCtx.fill();
+
+            // Roof architectural details by building style
+            if (b.style === 0) {
+              // Skylight window grid
+              ccCtx.fillStyle = 'rgba(56, 189, 248, 0.22)';
+              for (let wx = b.x + 14; wx < b.x + b.w - 22; wx += 18) {
+                for (let wy = b.y + 14; wy < b.y + b.h - 22; wy += 18) {
+                  ccCtx.fillRect(wx, wy, 11, 11);
+                }
+              }
+            } else if (b.style === 1) {
+              // Twin HVAC rooftop units & vents
+              ccCtx.fillStyle = '#475569';
+              ccCtx.fillRect(b.x + 14, b.y + 14, 22, 16);
+              ccCtx.fillRect(b.x + b.w - 36, b.y + b.h - 30, 22, 16);
+              ccCtx.strokeStyle = '#94a3b8';
+              ccCtx.lineWidth = 1;
+              ccCtx.strokeRect(b.x + 14, b.y + 14, 22, 16);
+              ccCtx.strokeRect(b.x + b.w - 36, b.y + b.h - 30, 22, 16);
+            } else {
+              // Helipad / concrete roof ribbing
+              ccCtx.strokeStyle = 'rgba(148, 163, 184, 0.28)';
+              ccCtx.lineWidth = 2;
+              ccCtx.beginPath();
+              ccCtx.arc(b.x + b.w * 0.5, b.y + b.h * 0.5, Math.min(b.w, b.h) * 0.24, 0, Math.PI * 2);
+              ccCtx.stroke();
+            }
+          });
+        }
+      }
+
+      // Render Police HQ & Criminal Hideout Garage Buildings (team-restricted entry)
+      [CC_BASES.cop, CC_BASES.criminal].forEach(base => {
+        const isCopBase = base === CC_BASES.cop;
+        const allowed = (isCopBase && ccRole === 'cop') || (!isCopBase && ccRole === 'criminal');
+        const left = base.x - base.w * 0.5;
+        const top = base.y - base.h * 0.5;
+
+        ccCtx.save();
+        // Driveway apron from south road into garage
+        ccCtx.fillStyle = '#334155';
+        ccCtx.fillRect(base.x - 28, top + base.h - 6, 56, 72);
+
+        // Interior garage floor
+        ccCtx.fillStyle = isCopBase ? 'rgba(30, 58, 138, 0.32)' : 'rgba(154, 52, 18, 0.32)';
+        ccCtx.fillRect(left + 14, top + 14, base.w - 28, base.h - 20);
+
+        // Interior paint lift / service pad
+        ccCtx.strokeStyle = base.color;
+        ccCtx.lineWidth = 2.5;
+        ccCtx.setLineDash([8, 5]);
+        ccCtx.strokeRect(base.x - 32, base.y - 26, 64, 52);
+        ccCtx.setLineDash([]);
+
+        // Team-locked security laser gate across entrance if opposing team
+        if (!allowed) {
+          ccCtx.strokeStyle = '#ef4444';
+          ccCtx.lineWidth = 4;
+          ccCtx.beginPath();
+          ccCtx.moveTo(base.x - 28, top + base.h - 7);
+          ccCtx.lineTo(base.x + 28, top + base.h - 7);
+          ccCtx.stroke();
+        }
+
+        ccCtx.fillStyle = '#f8fafc';
+        ccCtx.font = '800 10px Inter, sans-serif';
+        ccCtx.textAlign = 'center';
+        ccCtx.fillText(base.label, base.x, top - 10);
+        ccCtx.fillStyle = allowed ? '#4ade80' : '#f87171';
+        ccCtx.font = '700 9px Inter, sans-serif';
+        ccCtx.fillText(allowed ? 'DRIVE IN: PAINT & NITRO' : 'RESTRICTED ACCESS', base.x, top + base.h + 18);
+        ccCtx.restore();
+      });
+
+      // AI cars: normal cop cars match player car style, criminals are dark orange (#c2410c)
+      ccAiCars.forEach(car => {
+        if (car.type === 'cop') {
+          drawCcCarSprite(ccCtx, car.x, car.y, car.angle, '#1e3a8a', true);
+        } else if (car.type === 'criminal') {
+          drawCcCarSprite(ccCtx, car.x, car.y, car.angle, '#c2410c', false);
+        } else {
+          drawCcCarSprite(ccCtx, car.x, car.y, car.angle, '#64748b', false);
+        }
+      });
+
+      // User car: custom base paint or default dark blue (#1e3a8a)
+      drawCcCarSprite(
+        ccCtx,
+        ccPlayer.x,
+        ccPlayer.y,
+        ccPlayer.angle,
+        ccCustomCarColor || (ccRole === 'cop' ? '#1e3a8a' : '#1d4ed8'),
+        ccRole === 'cop'
+      );
+
+      ccCtx.restore();
+
+      // Screen-space directional mission arrow (and nearest criminal arrow for cops)
+      function drawMissionArrow(targetWorldX, targetWorldY, arrowColor, labelText) {
+        const dx = targetWorldX - ccPlayer.x;
+        const dy = targetWorldY - ccPlayer.y;
+        const dist = Math.hypot(dx, dy);
+        if (dist < 65) return;
+        const ang = Math.atan2(dy, dx);
+        const radius = 155;
+        const ax = W * 0.5 + Math.cos(ang) * radius;
+        const ay = H * 0.5 + Math.sin(ang) * (radius * 0.72);
+
+        ccCtx.save();
+        ccCtx.translate(ax, ay);
+        ccCtx.rotate(ang);
+        ccCtx.fillStyle = arrowColor;
+        ccCtx.beginPath();
+        ccCtx.moveTo(16, 0);
+        ccCtx.lineTo(-10, -10);
+        ccCtx.lineTo(-5, 0);
+        ccCtx.lineTo(-10, 10);
+        ccCtx.closePath();
+        ccCtx.fill();
+        ccCtx.restore();
+
+        ccCtx.fillStyle = '#f8fafc';
+        ccCtx.font = '700 11px Inter, sans-serif';
+        ccCtx.textAlign = 'center';
+        ccCtx.fillText(labelText, ax, ay + 20);
+      }
+
+      drawMissionArrow(
+        ccMissionTarget.x,
+        ccMissionTarget.y,
+        ccRole === 'cop' ? '#38bdf8' : '#fb923c',
+        ccRole === 'cop' ? 'SECTOR' : 'ESCAPE'
+      );
+
+      if (ccRole === 'cop') {
+        let nearestCrim = null;
+        let bestCrimDist = Infinity;
+        ccAiCars.forEach(c => {
+          if (c.type === 'criminal') {
+            const d = Math.hypot(c.x - ccPlayer.x, c.y - ccPlayer.y);
+            if (d < bestCrimDist) { bestCrimDist = d; nearestCrim = c; }
+          }
+        });
+        if (nearestCrim) {
+          drawMissionArrow(nearestCrim.x, nearestCrim.y, '#ea580c', 'SUSPECT');
+        }
+      }
+
+      if (ccBaseWaypointActive) {
+        const myBase = CC_BASES[ccRole];
+        drawMissionArrow(myBase.x, myBase.y, '#22c55e', myBase.shortLabel);
+      }
+
+      // Interactive Radar Minimap (top-right corner — click to toggle waypoint to your team's base)
+      const mmSize = 156;
+      const mmX = W - mmSize - 14;
+      const mmY = 14;
+      const mmScale = 0.065;
+
+      ccCtx.save();
+      ccCtx.beginPath();
+      ccCtx.roundRect(mmX, mmY, mmSize, mmSize, 12);
+      ccCtx.fillStyle = 'rgba(15, 23, 42, 0.88)';
+      ccCtx.fill();
+      ccCtx.lineWidth = 2;
+      ccCtx.strokeStyle = ccBaseWaypointActive ? '#38bdf8' : 'rgba(148, 163, 184, 0.45)';
+      ccCtx.stroke();
+      ccCtx.clip();
+
+      const mmCx = mmX + mmSize * 0.5;
+      const mmCy = mmY + mmSize * 0.5;
+
+      // Minimap roads
+      ccCtx.strokeStyle = 'rgba(148, 163, 184, 0.28)';
+      ccCtx.lineWidth = 4;
+      const mmRange = Math.ceil((mmSize * 0.5) / (CC_BLOCK_SPACING * mmScale)) + 2;
+      const pGx = getNearestCcRoadIndexX(ccPlayer.x);
+      const pGy = getNearestCcRoadIndexY(ccPlayer.y);
+      for (let gx = pGx - mmRange; gx <= pGx + mmRange; gx++) {
+        const sx = mmCx + (getCcRoadX(gx) - ccPlayer.x) * mmScale;
+        ccCtx.beginPath();
+        ccCtx.moveTo(sx, mmY);
+        ccCtx.lineTo(sx, mmY + mmSize);
+        ccCtx.stroke();
+      }
+      for (let gy = pGy - mmRange; gy <= pGy + mmRange; gy++) {
+        const sy = mmCy + (getCcRoadY(gy) - ccPlayer.y) * mmScale;
+        ccCtx.beginPath();
+        ccCtx.moveTo(mmX, sy);
+        ccCtx.lineTo(mmX + mmSize, sy);
+        ccCtx.stroke();
+      }
+
+      // Police HQ & Criminal Hideout icons on minimap
+      [CC_BASES.cop, CC_BASES.criminal].forEach(b => {
+        const bx = Math.max(mmX + 8, Math.min(mmX + mmSize - 8, mmCx + (b.x - ccPlayer.x) * mmScale));
+        const by = Math.max(mmY + 8, Math.min(mmY + mmSize - 8, mmCy + (b.y - ccPlayer.y) * mmScale));
+        ccCtx.fillStyle = b.color;
+        ccCtx.fillRect(bx - 5, by - 5, 10, 10);
+        ccCtx.strokeStyle = '#ffffff';
+        ccCtx.lineWidth = 1;
+        ccCtx.strokeRect(bx - 5, by - 5, 10, 10);
+      });
+
+      // Waypoint line to team base if active
+      if (ccBaseWaypointActive) {
+        const myBase = CC_BASES[ccRole];
+        const bx = Math.max(mmX + 8, Math.min(mmX + mmSize - 8, mmCx + (myBase.x - ccPlayer.x) * mmScale));
+        const by = Math.max(mmY + 8, Math.min(mmY + mmSize - 8, mmCy + (myBase.y - ccPlayer.y) * mmScale));
+        ccCtx.strokeStyle = '#22c55e';
+        ccCtx.lineWidth = 2;
+        ccCtx.setLineDash([4, 3]);
+        ccCtx.beginPath();
+        ccCtx.moveTo(mmCx, mmCy);
+        ccCtx.lineTo(bx, by);
+        ccCtx.stroke();
+        ccCtx.setLineDash([]);
+      }
+
+      // AI cars on minimap
+      ccAiCars.forEach(car => {
+        const cx = mmCx + (car.x - ccPlayer.x) * mmScale;
+        const cy = mmCy + (car.y - ccPlayer.y) * mmScale;
+        if (cx < mmX || cx > mmX + mmSize || cy < mmY || cy > mmY + mmSize) return;
+        ccCtx.fillStyle = car.type === 'cop' ? '#3b82f6' : car.type === 'criminal' ? '#f97316' : '#94a3b8';
+        ccCtx.beginPath();
+        ccCtx.arc(cx, cy, 2.5, 0, Math.PI * 2);
+        ccCtx.fill();
+      });
+
+      // Player dot on minimap
+      ccCtx.fillStyle = '#ffffff';
+      ccCtx.beginPath();
+      ccCtx.arc(mmCx, mmCy, 3.5, 0, Math.PI * 2);
+      ccCtx.fill();
+
+      // Minimap footer prompt
+      ccCtx.fillStyle = 'rgba(15, 23, 42, 0.82)';
+      ccCtx.fillRect(mmX, mmY + mmSize - 20, mmSize, 20);
+      ccCtx.fillStyle = ccBaseWaypointActive ? '#4ade80' : '#bae6fd';
+      ccCtx.font = '700 9px Inter, sans-serif';
+      ccCtx.textAlign = 'center';
+      ccCtx.fillText(ccBaseWaypointActive ? 'WAYPOINT: BASE (CLICK OFF)' : 'CLICK MAP: BASE WAYPOINT', mmCx, mmY + mmSize - 7);
+      ccCtx.restore();
+
+      ccCtx.restore();
+    }
+
+    // =========================================================
+    // GLOBAL INPUT & MASTER ANIMATION LOOP
+    // =========================================================
+    const keysDown = {};
+
+    window.addEventListener('keydown', e => {
+      keysDown[e.code] = true;
+
+      if (!arcadeUnlocked && !window.arcadeUnlocked) return;
+
+      if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Space'].includes(e.code)) {
+        e.preventDefault();
+      }
+
+      if (activeGame === '2048') {
+        if (e.code === 'ArrowUp' || e.code === 'KeyW') move2048('up');
+        else if (e.code === 'ArrowDown' || e.code === 'KeyS') move2048('down');
+        else if (e.code === 'ArrowLeft' || e.code === 'KeyA') move2048('left');
+        else if (e.code === 'ArrowRight' || e.code === 'KeyD') move2048('right');
+      } else if (activeGame === 'snake') {
+        if ((e.code === 'ArrowUp' || e.code === 'KeyW') && snakeDir.y !== 1) snakeNextDir = { x: 0, y: -1 };
+        else if ((e.code === 'ArrowDown' || e.code === 'KeyS') && snakeDir.y !== -1) snakeNextDir = { x: 0, y: 1 };
+        else if ((e.code === 'ArrowLeft' || e.code === 'KeyA') && snakeDir.x !== 1) snakeNextDir = { x: -1, y: 0 };
+        else if ((e.code === 'ArrowRight' || e.code === 'KeyD') && snakeDir.x !== -1) snakeNextDir = { x: 1, y: 0 };
+      } else if (activeGame === 'flappy') {
+        if (e.code === 'Space' || e.code === 'ArrowUp' || e.code === 'KeyW') flapBird();
+      } else if (activeGame === 'copchase') {
+        if (e.code === 'KeyR') initCopChase();
+      }
+    });
+
+    window.addEventListener('keyup', e => {
+      keysDown[e.code] = false;
+    });
+
+    let lastFrameTime = performance.now();
+    function masterLoop(now) {
+      const dt = Math.min(0.05, (now - lastFrameTime) / 1000);
+      lastFrameTime = now;
+
+      if (arcadeUnlocked || window.arcadeUnlocked) {
+        if (activeGame === 'snake') {
+          stepSnake(dt);
+          drawSnake();
+        } else if (activeGame === 'paintball') {
+          stepPaintball(dt);
+          drawPaintball();
+        } else if (activeGame === 'flappy') {
+          stepFlappy(dt);
+          drawFlappy();
+        } else if (activeGame === 'brick') {
+          stepBrickBreaker(dt);
+          drawBrickBreaker();
+        } else if (activeGame === 'copchase') {
+          stepCopChase(dt);
+          drawCopChase();
+        }
+      }
+
+      requestAnimationFrame(masterLoop);
+    }
+
+    // Initialize Math Portal on load
+    generateMathQuestion();
+    updateFractionLab();
+    renderTimesTable();
+    requestAnimationFrame(masterLoop);
+  </script>
+</body>
+</html>
